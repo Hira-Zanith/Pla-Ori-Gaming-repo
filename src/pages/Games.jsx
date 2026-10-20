@@ -1,0 +1,157 @@
+
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Search, ArrowUpRight, Gamepad2 } from 'lucide-react'
+import '../App.css'
+
+const games = [
+  {
+    id: 'last-survivor',
+    title: 'LAST SURVIVOR',
+    genre: 'Survival',
+    description: 'Explore a dangerous world. Gather resources. Stay alive.',
+    status: 'IN DEVELOPMENT',
+    image:
+      'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=900&q=85',
+  },
+  {
+    id: 'neon-velocity',
+    title: 'NEON VELOCITY',
+    genre: 'Racing',
+    description: 'Speed through a neon-lit world of futuristic racing.',
+    status: 'PLANNED',
+    image:
+      'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=900&q=85',
+  },
+  {
+    id: 'lost-kingdom',
+    title: 'LOST KINGDOM',
+    genre: 'Adventure',
+    description: 'Discover forgotten places and mysterious worlds.',
+    status: 'PLANNED',
+    image:
+      'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=85',
+  },
+]
+
+const categories = ['All Games', 'Survival', 'Racing', 'Adventure']
+
+export default function Games() {
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('All Games')
+
+  const filteredGames = useMemo(() => {
+    return games.filter((game) => {
+      const matchesCategory =
+        category === 'All Games' || game.genre === category
+      const matchesSearch =
+        `${game.title} ${game.genre} ${game.description}`
+          .toLowerCase()
+          .includes(search.toLowerCase())
+
+      return matchesCategory && matchesSearch
+    })
+  }, [search, category])
+
+  return (
+    <main className="catalog-page">
+      <div className="catalog-topline">
+        <Link to="/" className="back-home">← Back to home</Link>
+        <span>PLA ORI / GAMEVERSE</span>
+      </div>
+
+      <section className="catalog-hero">
+        <div className="eyebrow">
+          <span className="eyebrow-line" /> THE COLLECTION
+        </div>
+        <h1>FIND YOUR<br /><span>NEXT WORLD.</span></h1>
+        <p>
+          Every adventure starts somewhere.
+          Find the world you want to explore.
+        </p>
+
+        <div className="catalog-stats">
+          <div><strong>{games.length.toString().padStart(2, '0')}</strong><span>PROJECTS</span></div>
+          <div><strong>01</strong><span>ORIGINAL GAME</span></div>
+          <div><strong>∞</strong><span>ADVENTURES</span></div>
+        </div>
+      </section>
+
+      <section className="catalog-content">
+        <div className="catalog-tools">
+          <div className="search-box">
+            <Search size={18} />
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search games, genres..."
+              aria-label="Search games"
+            />
+            <span>/</span>
+          </div>
+
+          <div className="category-filters">
+            {categories.map((item) => (
+              <button
+                key={item}
+                className={category === item ? 'filter active' : 'filter'}
+                onClick={() => setCategory(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="catalog-result-line">
+          <span>AVAILABLE WORLDS</span>
+          <span>{filteredGames.length.toString().padStart(2, '0')} RESULTS</span>
+        </div>
+
+        {filteredGames.length > 0 ? (
+          <div className="catalog-grid">
+            {filteredGames.map((game, index) => (
+              <Link
+                to={`/games/${game.id}`}
+                className="catalog-card"
+                key={game.id}
+              >
+                <div
+                  className="catalog-image"
+                  style={{ backgroundImage: `url("${game.image}")` }}
+                >
+                  <span className="catalog-number">0{index + 1}</span>
+                  <span className="catalog-status">{game.status}</span>
+                  <span className="catalog-open"><ArrowUpRight size={21} /></span>
+                </div>
+                <div className="catalog-card-body">
+                  <span className="catalog-genre">{game.genre.toUpperCase()}</span>
+                  <h2>{game.title}</h2>
+                  <p>{game.description}</p>
+                  <span className="catalog-discover">
+                    DISCOVER GAME <ArrowUpRight size={14} />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="catalog-empty">
+            <Gamepad2 size={34} />
+            <h2>NO WORLDS FOUND</h2>
+            <p>Try another search or choose a different category.</p>
+            <button
+              className="button-primary"
+              onClick={() => {
+                setSearch('')
+                setCategory('All Games')
+              }}
+            >
+              RESET FILTERS
+            </button>
+          </div>
+        )}
+      </section>
+    </main>
+  )
+}
