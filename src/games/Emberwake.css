@@ -1,0 +1,248 @@
+.ember-page {
+  --ew-amber: #eac18a;
+  --ew-paper: #ebe6d9;
+  --ew-muted: #90a5a5;
+  --ew-mint: #a3cfbd;
+  min-height: 100vh;
+  padding: 0 28px;
+  background: radial-gradient(ellipse at 50% 40%, #17323855, transparent 60%), #070e13;
+  color: var(--ew-paper);
+  text-align: left;
+  font: 12px/1.6 'DM Sans', 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+.ember-page button { font: inherit; cursor: pointer; }
+.ember-page button:disabled { opacity: .4; cursor: default; }
+.ember-page button:focus-visible, .ember-page a:focus-visible, .ember-page input:focus-visible, .ember-page select:focus-visible, .ember-canvas:focus-visible { outline: 2px solid var(--ew-amber); outline-offset: 4px; }
+.ember-navigation { max-width: 1360px; height: 70px; margin: auto; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.ember-back { display: inline-flex; align-items: center; gap: 10px; font-size: 8px; letter-spacing: 1.7px; color: #9faeac; }
+.ember-back:hover { color: var(--ew-amber); }
+.ember-studio { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 700; letter-spacing: 2px; }
+.ember-studio > span { display: grid; place-items: center; width: 27px; height: 27px; border: 1px solid #eac18a66; border-radius: 50%; color: var(--ew-amber); }
+.ember-studio > small { border-left: 1px solid #a5b5ae2b; padding-left: 12px; margin-left: 4px; color: #637d7e; font-size: 7px; letter-spacing: 2px; font-weight: 400; }
+.ember-navigation-actions { display: flex; gap: 8px; }
+.ember-navigation-actions button, .ember-inventory button { display: grid; place-items: center; width: 31px; height: 31px; border: 1px solid #c7d7c71c; border-radius: 3px; background: #aac6b204; color: #9db2ad; padding: 0; }
+.ember-navigation-actions button:hover, .ember-inventory button:hover:enabled { color: var(--ew-amber); border-color: #eac18a66; background: #eac18a09; }
+.ember-frame { position: relative; max-width: 1360px; margin: auto; overflow: hidden; border: 1px solid #abc4b529; border-radius: 5px; background: #08151c; box-shadow: 0 18px 90px #0006; scroll-margin-top: 9px; }
+.ember-fullscreen-tools { display: none; position: absolute; z-index: 8; bottom: 23px; left: 50%; transform: translateX(-50%); gap: 6px; }
+.ember-fullscreen-tools > button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; color: #adbeac; background: #183036; border: 1px solid #b9ccb12b; border-radius: 3px; }
+.ember-frame:fullscreen .ember-fullscreen-tools { display: flex; }
+.ember-viewport { position: relative; min-width: 0; isolation: isolate; overflow: hidden; }
+.ember-canvas { width: 100%; min-width: 0; aspect-ratio: 16 / 9; background: #07171d; }
+.ember-canvas canvas { display: block; }
+.ember-hud { position: absolute; inset: 0 0 auto; z-index: 3; display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 37px; gap: 20px; background: linear-gradient(#041219d9, transparent); pointer-events: none; }
+.ember-vitals { display: grid; gap: 8px; }
+.ember-hearts { display: flex; gap: 5px; color: #637e795e; }
+.ember-hearts .is-full { color: #efb38d; fill: #efb38d; filter: drop-shadow(0 0 4px #efb38d33); }
+.ember-dash-state { display: inline-flex; align-items: center; gap: 6px; color: #658781; font-size: 6px; letter-spacing: 1px; }
+.ember-dash-state.is-ready { color: #adcbb3; }
+.ember-location { text-align: center; display: grid; gap: 4px; position: absolute; left: 50%; transform: translateX(-50%); top: 19px; }
+.ember-location > span { font-size: 6px; letter-spacing: 3px; color: #b8b08e; }
+.ember-location > strong { font: 400 11px/1.5 Georgia, serif; letter-spacing: 2px; color: #bcc9b8; white-space: nowrap; }
+.ember-inventory { display: flex; align-items: center; gap: 20px; }
+.ember-inventory > span { display: inline-flex; align-items: center; gap: 6px; color: #eac18a; }
+.ember-inventory > span:nth-child(2) { color: #9ed3cf; }
+.ember-inventory strong { color: #ede5d3; font-size: 14px; font-weight: 500; }
+.ember-inventory small { color: #7f9c95; font-size: 10px; }
+.ember-inventory button { pointer-events: auto; }
+.ember-title-screen { position: absolute; z-index: 4; inset: 0; background-size: cover; background-position: center; display: flex; align-items: center; padding: 6% 8%; }
+.ember-title-content { max-width: 550px; position: relative; z-index: 1; }
+.ember-page .ember-overline { display: flex; align-items: center; gap: 9px; color: var(--ew-amber); font-size: 7px; letter-spacing: 2.6px; line-height: 1.8; font-weight: 600; }
+.ember-overline > span { width: 5px; height: 5px; border-radius: 50%; background: var(--ew-amber); box-shadow: 0 0 12px #eac18aaa; }
+.ember-title-content h1 { font: 400 clamp(40px, 6.2vw, 85px)/1.05 Georgia, 'Times New Roman', serif; letter-spacing: -4px; margin: 17px 0 8px; color: #f2e9d4; text-shadow: 0 2px 40px #061318; }
+.ember-title-content h1 > span { color: var(--ew-amber); }
+.ember-subtitle { font-size: 9px; color: #cebb98; letter-spacing: 7px; margin-left: 5px; }
+.ember-title-divider { width: 270px; max-width: 100%; display: flex; align-items: center; gap: 14px; color: #e0b979; margin: 25px 0 22px; }
+.ember-title-divider > span { height: 1px; width: 75px; background: linear-gradient(90deg, #e0b97977, #e0b97911); }
+.ember-title-divider > span:first-child { background: linear-gradient(90deg, #e0b97911, #e0b97977); }
+.ember-title-content h2 { color: #e5e6d5; font: 400 clamp(21px, 2.5vw, 34px)/1.22 Georgia, serif; letter-spacing: -.7px; margin: 0 0 13px; }
+.ember-title-story { font-size: 10px; color: #90aaa6; line-height: 1.9; margin: 0 0 25px; }
+.ember-title-buttons { display: flex; align-items: center; gap: 12px; }
+.ember-primary { min-height: 43px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 11px 20px; border: 1px solid #f5d3a1; border-radius: 2px; background: #eac594; color: #142a2c; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .3px; box-shadow: 0 0 22px #edbc6d11; transition: background .15s, transform .15s; }
+.ember-primary > svg:last-child { margin-left: 9px; }
+.ember-primary:hover:enabled { background: #ffdcaa; transform: translateY(-1px); }
+.ember-secondary { padding: 11px 14px; background: #0e202588; border: 1px solid #d3c9a84d; border-radius: 2px; color: #c5c6ac; font-size: 9px !important; }
+.ember-title-note { margin-top: 14px; color: #6e9390; font-size: 7px; letter-spacing: 1px; }
+.ember-title-edition { position: absolute; bottom: 28px; right: 30px; text-align: right; display: grid; gap: 4px; text-shadow: 0 1px 8px #000; }
+.ember-title-edition > span { font-size: 6px; letter-spacing: 2px; color: #9baea3; }
+.ember-title-edition > strong { font: italic 15px/1.6 Georgia, serif; color: #dbd9bf; }
+.ember-overlay { position: absolute; z-index: 4; inset: 0; display: grid; place-items: center; padding: 26px; background: #041318c9; backdrop-filter: blur(4px); }
+.ember-overlay-dead { background: radial-gradient(ellipse, #102b2bb3, #030b10e6); }
+.ember-overlay-won { background: radial-gradient(ellipse at 50% 33%, #5d572d77, #06181ce3 70%); }
+.ember-overlay-card { text-align: center; width: min(100%, 490px); }
+.ember-overlay-emblem { display: inline-grid; place-items: center; width: 57px; height: 57px; border-radius: 50%; border: 1px solid #eac18a55; color: #edc38c; margin-bottom: 18px; background: #eac18a0a; box-shadow: 0 0 25px #eac18a0a; }
+.ember-overlay-card .ember-overline { justify-content: center; font-size: 7px; }
+.ember-overlay-card h2 { color: #eae4cb; font: 400 clamp(27px, 3.7vw, 47px)/1.13 Georgia, serif; letter-spacing: -1px; margin: 17px 0; }
+.ember-overlay-story { max-width: 360px; color: #a9bdb2; font-size: 10px; line-height: 1.9; margin: 0 auto 24px; }
+.ember-results { display: flex; justify-content: center; gap: 30px; margin: 0 0 25px; }
+.ember-results > div { display: grid; gap: 6px; }
+.ember-results span { font-size: 6px; letter-spacing: 2px; color: #8da299; }
+.ember-results strong { color: #e1ceb1; font: 21px/1.2 Georgia, serif; letter-spacing: 1px; }
+.ember-menu-link, .ember-text-button { display: block; color: #7f9f9b; font-size: 8px !important; margin: 17px auto 0; }
+.ember-text-button { background: none; padding: 0; border: 0; }
+.ember-menu-link:hover, .ember-text-button:hover { color: var(--ew-amber); }
+.ember-boss { position: absolute; z-index: 2; left: 30%; right: 30%; bottom: 47px; text-align: center; pointer-events: none; }
+.ember-boss > span { font: 9px/1.8 Georgia, serif; letter-spacing: 2px; color: #e5b790; text-shadow: 0 1px 6px #000; }
+.ember-boss > div { height: 5px; margin-top: 6px; background: #0a1619cc; border: 1px solid #b9876244; }
+.ember-boss i { height: 100%; display: block; background: linear-gradient(90deg, #b5654f, #e8b17c); transition: width .15s; }
+.ember-world-footer { position: absolute; z-index: 2; bottom: 17px; left: 23px; right: 23px; display: flex; align-items: center; justify-content: space-between; gap: 20px; pointer-events: none; }
+.ember-world-footer p { display: flex; align-items: center; gap: 8px; color: #c0c8ad; font-size: 8px; text-shadow: 0 1px 6px #000; max-width: 70%; }
+.ember-world-footer p > span { width: 4px; height: 4px; flex-shrink: 0; border-radius: 50%; background: var(--ew-amber); box-shadow: 0 0 9px #eac18a88; }
+.ember-world-footer > span { color: #a4b79a; font-size: 6px; letter-spacing: 1px; display: flex; align-items: center; gap: 6px; text-shadow: 0 1px 6px #000; white-space: nowrap; }
+.ember-journey-progress { position: absolute; z-index: 5; bottom: 0; left: 0; right: 0; height: 2px; background: #b2b8840a; pointer-events: none; }
+.ember-journey-progress > i { display: block; height: 100%; background: #d4bd85; box-shadow: 0 0 8px #d4bd8566; transition: width .1s; }
+.ember-input-panel { min-height: 77px; padding: 10px 18px; border-top: 1px solid #acc6b51c; background: #0c191f; display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.ember-keyboard { display: flex; flex-wrap: wrap; gap: 8px 17px; color: #6f9291; font-size: 7px; }
+.ember-keyboard > span { display: inline-flex; align-items: center; gap: 6px; }
+.ember-keyboard kbd { font: 7px/1.6 monospace; padding: 2px 4px; border: 1px solid #9cb6ae29; border-bottom-width: 2px; border-radius: 3px; color: #b9c3ac; letter-spacing: .6px; }
+.ember-touch, .ember-touch-movement, .ember-touch-actions { display: flex; align-items: center; gap: 7px; }
+.ember-touch { gap: 17px; }
+.ember-touch button { display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 0; width: 40px; height: 40px; color: #a9c7bc; border: 1px solid #9cb6ae33; border-radius: 4px; background: #142b2e; user-select: none; touch-action: none; }
+.ember-touch button:active:enabled { background: #355149; }
+.ember-touch-actions button { width: 45px; height: 45px; border-radius: 50%; gap: 3px; background: #172e30; }
+.ember-touch-actions button > span { font-size: 5px; letter-spacing: .5px; }
+.ember-touch-actions .ember-attack-button { color: #e4ba8e; border-color: #eac18a44; background: #eac18a09; }
+.ember-touch-actions .ember-jump-button { color: #e1e6c9; border-color: #d2d9a944; background: #d2d9a90a; }
+.ember-below-frame { max-width: 1360px; margin: 0 auto; min-height: 65px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #acc6b515; }
+.ember-chapter-route { display: flex; align-items: center; gap: 23px; }
+.ember-chapter-route > span { display: inline-flex; align-items: center; gap: 8px; color: #4e7173; font-size: 8px; }
+.ember-chapter-route i { display: grid; place-items: center; width: 20px; height: 20px; font: 7px/1 Georgia, serif; border: 1px solid #98b5ab24; border-radius: 50%; }
+.ember-chapter-route .is-active { color: #ccbf9b; }
+.ember-chapter-route .is-active i { border-color: #eac18a66; color: #eac18a; }
+.ember-chapter-route .is-complete i { border-color: #a3cfbd66; color: #a3cfbd; }
+.ember-record { display: inline-flex; align-items: center; gap: 7px; font-size: 6px; letter-spacing: 1px; color: #6c9191; white-space: nowrap; }
+.ember-record > svg { color: #a5bda7; }
+.ember-record > span { margin: 0 5px; }
+.ember-footer { max-width: 1360px; margin: auto; display: flex; align-items: center; justify-content: space-between; min-height: 54px; gap: 15px; font-size: 6px; letter-spacing: 1.5px; color: #4f7476; }
+.ember-footer > p { letter-spacing: .2px; font-size: 8px; color: #648b89; }
+.ember-footer > a { display: inline-flex; align-items: center; gap: 7px; color: #8ca59d; }
+.ember-portrait-hint { display: none; }
+.ember-settings-dialog { width: min(calc(100% - 32px), 430px); padding: 35px; border: 1px solid #c1c3a83b; border-radius: 7px; background: #102129; color: #e3e3cf; box-shadow: 0 25px 100px #0009; }
+.ember-settings-dialog::backdrop { background: #020b11cc; backdrop-filter: blur(6px); }
+.ember-settings-dialog h2 { font: 400 31px/1.2 Georgia, serif; color: #e6dec6; margin: 13px 0 24px; letter-spacing: -.7px; }
+.ember-dialog-close { position: absolute; right: 14px; top: 14px; width: 28px; height: 28px; border: 0; display: grid; place-items: center; background: none; color: #91a7a1; }
+.ember-setting-row { padding: 17px 0; border-top: 1px solid #a3bca91c; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.ember-setting-row > span { display: grid; gap: 5px; }
+.ember-setting-row strong { font-size: 11px; font-weight: 500; color: #d4d9c6; }
+.ember-setting-row small { font-size: 8px; color: #7c9c98; line-height: 1.7; }
+.ember-setting-row input { width: 16px; height: 16px; accent-color: #eac18a; }
+.ember-setting-row select { padding: 7px 6px; border: 1px solid #acbd9f44; border-radius: 3px; color: #d1d9bf; background: #172d31; font: inherit; font-size: 10px; line-height: 1.5; }
+.ember-settings-note { margin: 15px 0 24px; color: #7a9995; font-size: 9px; line-height: 1.8; }
+.ember-frame:fullscreen { width: 100%; height: 100%; display: flex; flex-direction: column; max-width: none; border: 0; border-radius: 0; }
+.ember-frame:fullscreen .ember-viewport { flex: 1; min-height: 0; }
+.ember-frame:fullscreen .ember-canvas { height: 100%; aspect-ratio: auto; }
+.ember-reduced-motion *, .ember-reduced-motion *::after { transition: none !important; animation: none !important; }
+@media (min-width: 761px) and (max-height: 850px) {
+  .ember-navigation { height: 54px; }
+  .ember-title-screen { padding-top: 4%; padding-bottom: 4%; }
+  .ember-title-content h1 { font-size: clamp(42px, 5.6vw, 75px); margin-top: 13px; }
+  .ember-title-divider { margin: 17px 0; }
+  .ember-title-content h2 { font-size: 28px; }
+  .ember-title-story { margin-bottom: 20px; }
+}
+@media (max-width: 1050px) {
+  .ember-title-content h1 { font-size: 59px; letter-spacing: -3px; }
+  .ember-title-story { font-size: 9px; }
+  .ember-title-divider { margin: 18px 0; }
+  .ember-title-content h2 { font-size: 25px; }
+  .ember-title-note { font-size: 6px; }
+  .ember-input-panel { gap: 10px; }
+  .ember-keyboard { max-width: 280px; gap: 7px 13px; }
+  .ember-chapter-route { gap: 15px; }
+  .ember-record { font-size: 5px; letter-spacing: .5px; }
+}
+@media (max-width: 760px) {
+  .ember-page { padding: 0 13px; }
+  .ember-navigation { height: 57px; }
+  .ember-studio small { display: none; }
+  .ember-navigation-actions { gap: 5px; }
+  .ember-navigation-actions button { width: 29px; height: 29px; }
+  .ember-viewport { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; min-height: 375px; }
+  .ember-title-screen { padding: 28px; }
+  .ember-title-content h1 { font-size: 48px; letter-spacing: -2.5px; }
+  .ember-title-content h2 { font-size: 24px; }
+  .ember-title-edition { display: none; }
+  .ember-hud { padding: 15px 14px 30px; gap: 10px; }
+  .ember-location { top: 16px; }
+  .ember-location strong { font-size: 8px; letter-spacing: 1px; }
+  .ember-location > span { font-size: 5px; letter-spacing: 2px; }
+  .ember-inventory { gap: 11px; }
+  .ember-hearts { gap: 3px; }
+  .ember-hearts svg { width: 12px; }
+  .ember-dash-state { font-size: 5px; }
+  .ember-input-panel { min-height: 90px; padding: 12px; }
+  .ember-keyboard { font-size: 6px; max-width: 145px; gap: 6px 8px; }
+  .ember-keyboard kbd { font-size: 6px; }
+  .ember-touch { gap: 14px; }
+  .ember-touch button { width: 42px; height: 44px; }
+  .ember-touch-actions button { width: 44px; height: 44px; }
+  .ember-below-frame { gap: 15px; align-items: flex-start; padding: 17px 0; min-height: 65px; }
+  .ember-chapter-route { flex-wrap: wrap; gap: 10px 17px; }
+  .ember-chapter-route > span { font-size: 7px; }
+  .ember-record { display: none; }
+  .ember-footer { flex-wrap: wrap; gap: 10px; padding: 15px 0; font-size: 5px; min-height: 60px; }
+  .ember-footer p { order: 3; width: 100%; font-size: 7px; }
+  .ember-world-footer { left: 13px; right: 13px; bottom: 12px; }
+  .ember-world-footer p { font-size: 7px; }
+  .ember-world-footer > span { font-size: 5px; }
+}
+@media (max-width: 480px) {
+  .ember-page { padding: 0 9px; }
+  .ember-navigation { gap: 10px; height: 54px; }
+  .ember-back { gap: 6px; font-size: 6px; letter-spacing: 1px; }
+  .ember-back svg { width: 13px; }
+  .ember-studio { font-size: 8px; gap: 5px; letter-spacing: 1.4px; }
+  .ember-studio > span { width: 23px; height: 23px; }
+  .ember-navigation-actions button { width: 25px; height: 27px; border: 0; }
+  .ember-navigation-actions button > svg { width: 15px; }
+  .ember-title-screen { padding: 24px; background-position: 61% center; }
+  .ember-title-content h1 { font-size: 40px; letter-spacing: -2.7px; margin-top: 14px; }
+  .ember-subtitle { font-size: 7px; letter-spacing: 5px; margin-left: 2px; }
+  .ember-page .ember-overline { font-size: 5px; letter-spacing: 1.7px; }
+  .ember-title-divider { margin: 17px 0; width: 220px; }
+  .ember-title-content h2 { font-size: 23px; }
+  .ember-title-story { font-size: 8px; margin-bottom: 19px; line-height: 1.9; }
+  .ember-primary { padding: 10px 13px; min-height: 42px; gap: 8px; font-size: 9px !important; }
+  .ember-primary > svg:last-child { margin-left: 4px; }
+  .ember-title-buttons { gap: 8px; }
+  .ember-secondary { font-size: 8px !important; padding: 10px; }
+  .ember-title-note { font-size: 5px; letter-spacing: .5px; }
+  .ember-location { display: none; }
+  .ember-inventory { gap: 12px; }
+  .ember-inventory strong { font-size: 12px; }
+  .ember-hud { padding: 13px 11px 25px; }
+  .ember-vitals { gap: 6px; }
+  .ember-overlay { padding: 22px; }
+  .ember-overlay-emblem { width: 42px; height: 42px; margin-bottom: 13px; }
+  .ember-overlay-card h2 { font-size: 31px; }
+  .ember-overlay-story { font-size: 9px; margin-bottom: 20px; }
+  .ember-results { gap: 22px; margin-bottom: 22px; }
+  .ember-results strong { font-size: 18px; }
+  .ember-input-panel { flex-direction: column; padding: 12px 11px 14px; gap: 12px; }
+  .ember-keyboard { flex-wrap: wrap; justify-content: center; max-width: none; font-size: 6px; gap: 8px; }
+  .ember-keyboard > span { gap: 3px; }
+  .ember-touch { width: 100%; justify-content: space-between; gap: 14px; }
+  .ember-touch-movement { gap: 8px; }
+  .ember-touch-movement button { width: 45px; height: 47px; }
+  .ember-touch-actions { gap: 8px; }
+  .ember-touch-actions button { width: 46px; height: 46px; }
+  .ember-touch-actions .ember-jump-button { width: 50px; height: 50px; }
+  .ember-touch-actions button span { font-size: 5px; }
+  .ember-world-footer > span { display: none; }
+  .ember-world-footer p { max-width: 100%; font-size: 7px; line-height: 1.5; }
+  .ember-boss { left: 18%; right: 18%; bottom: 55px; }
+  .ember-portrait-hint { display: block; max-width: 300px; margin: 16px auto 3px; color: #567e7e; text-align: center; font-size: 8px; line-height: 1.8; }
+  .ember-chapter-route { gap: 10px 13px; }
+  .ember-chapter-route > span { font-size: 6px; gap: 6px; }
+  .ember-chapter-route i { width: 17px; height: 17px; }
+  .ember-settings-dialog { padding: 30px 25px; }
+}
+@media (max-height: 520px) and (min-width: 481px) {
+  .ember-navigation { height: 43px; }
+  .ember-title-content h1 { font-size: 42px; margin: 7px 0; }
+  .ember-title-divider { margin: 12px 0; }
+  .ember-title-content h2 { font-size: 22px; }
+  .ember-title-story { margin-bottom: 15px; }
+  .ember-title-screen { padding-top: 20px; padding-bottom: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .ember-page *, .ember-page *::after { animation: none !important; transition: none !important; } }

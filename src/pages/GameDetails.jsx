@@ -1,17 +1,48 @@
 
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowUpRight, Gamepad2 } from 'lucide-react'
+import angkorCover from '../games/cambodia/angkor-cover.svg'
+import monsoonCover from '../games/monsoon/monsoon-cover.svg'
+import emberwakeCover from '../games/emberwake/assets/forest-background.png'
+import survivorCover from '../games/survival/survivor-cover.svg'
 import '../App.css'
 
 const gameInfo = {
+  emberwake: {
+    title: 'EMBERWAKE',
+    genre: 'PLATFORMER · ACTION ADVENTURE',
+    status: 'PLAYABLE',
+    description:
+      'The last light is yours to carry. Explore three distinct platforming levels, cross dangerous gaps with a double jump and dash, and fight the creatures that stand in your way. Find checkpoints, save your progress, and face the guardian waiting at the end of the journey.',
+    image: emberwakeCover,
+    playPath: '/play/emberwake',
+  },
+  'monsoon-post': {
+    title: 'MONSOON POST',
+    genre: 'ARCADE · RIVER COURIER',
+    status: 'PLAYABLE',
+    description:
+      'The river is rising. Three villages are waiting for their post. Guide a wooden mailboat through increasingly stormy crossings, collect at least three parcels on each leg, and avoid rocks and driftwood. Steer with WASD, arrow keys, or touch controls. Press Space for a brief protective surge, pause when you need a breath, and chase your best score.',
+    image: monsoonCover,
+    playPath: '/play/monsoon-post',
+  },
+  'angkor-lanterns': {
+    title: 'ANGKOR LANTERNS',
+    genre: 'ADVENTURE · CAMBODIA',
+    status: 'PLAYABLE PROTOTYPE',
+    description:
+      'ពន្លឺអង្គរ — Explore a Cambodian-inspired twilight garden. Collect 12 fireflies to illuminate three lanterns, avoid shadow wisps, and dash to safety. Move with WASD or arrow keys, dash with Space, or use the touch controls.',
+    image: angkorCover,
+    playPath: '/play/angkor-lanterns',
+  },
   'last-survivor': {
     title: 'LAST SURVIVOR',
     genre: 'SURVIVAL · ACTION',
-    status: 'IN DEVELOPMENT',
+    status: 'PLAYABLE',
+    playPath: '/play/last-survivor',
     description:
-      'Gather resources, explore the unknown, and survive as long as you can. This is the first original game planned for the PLA ORI universe.',
-    image:
-      'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1400&q=90',
+      'Stay alive in an overgrown forest as increasingly dangerous enemies close in. Your weapon automatically targets the nearest threat: keep moving, make space, and collect health packs. Face crawlers, swift runners, and armoured brutes with WASD, arrow keys, or touch controls. Pause whenever you need, restart instantly, and beat the score and survival records saved on your device.',
+    image: survivorCover,
   },
   'neon-velocity': {
     title: 'NEON VELOCITY',
@@ -69,9 +100,9 @@ export default function GameDetails() {
           <span className="detail-status">{game.status}</span>
           <p>{game.description}</p>
 
-          {id === 'last-survivor' ? (
-            <Link to="/play/last-survivor" className="button-primary">
-              <Gamepad2 size={17} /> OPEN GAME PROJECT
+          {game.playPath ? (
+            <Link to={game.playPath} className="button-primary">
+              <Gamepad2 size={17} /> PLAY NOW
               <ArrowUpRight size={16} />
             </Link>
           ) : (

@@ -10,24 +10,47 @@ import {
   Trophy,
   Zap,
 } from 'lucide-react'
+import monsoonCover from './games/monsoon/monsoon-cover.svg'
+import emberwakeCover from './games/emberwake/assets/forest-background.png'
+import survivorCover from './games/survival/survivor-cover.svg'
 import './App.css'
 
 const featuredGames = [
   {
+    id: 'emberwake',
+    category: 'PLATFORMER · ACTION ADVENTURE',
+    title: 'EMBERWAKE',
+    description:
+      'Carry the last light. Cross three forgotten realms, master your movement, and face the darkness beyond.',
+    image: emberwakeCover,
+    className: 'emberwake',
+    status: 'PLAYABLE',
+    playable: true,
+  },
+  {
+    id: 'monsoon-post',
+    category: 'ARCADE · RIVER COURIER',
+    title: 'MONSOON POST',
+    description:
+      'Three villages. One wooden boat. Brave the monsoon and bring the post home.',
+    image: monsoonCover,
+    className: 'monsoon',
+    status: 'PLAYABLE',
+    playable: true,
+  },
+  {
     id: 'last-survivor',
-    number: '01',
     category: 'SURVIVAL · ACTION',
     title: 'LAST SURVIVOR',
     description:
-      'Survive the darkness. Outsmart your enemies. Be the last one standing.',
-    image:
-      'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=85',
+      'Keep moving through the forest. Your weapon fires automatically; outlast the horde and find health packs to stay alive.',
+    image: survivorCover,
     className: 'survivor',
-    status: 'PLAYABLE SOON',
+    status: 'PLAYABLE',
+    playable: true,
   },
   {
     id: 'neon-velocity',
-    number: '02',
     category: 'RACING · ARCADE',
     title: 'NEON VELOCITY',
     description:
@@ -39,7 +62,6 @@ const featuredGames = [
   },
   {
     id: 'lost-kingdom',
-    number: '03',
     category: 'ADVENTURE · RPG',
     title: 'LOST KINGDOM',
     description:
@@ -134,8 +156,8 @@ export default function AppHome() {
 
           <div className="hero-stats">
             <div className="hero-stat">
-              <span className="stat-number">01<span>+</span></span>
-              <span className="stat-label">ORIGINAL GAME</span>
+              <span className="stat-number">{featuredGames.length.toString().padStart(2, '0')}</span>
+              <span className="stat-label">FEATURED GAMES</span>
             </div>
 
             <div className="stat-divider" />
@@ -242,7 +264,7 @@ export default function AppHome() {
         </div>
 
         <div className="featured-grid">
-          {featuredGames.map((game) => (
+          {featuredGames.map((game, index) => (
             <Link
               to={`/games/${game.id}`}
               className={`game-card ${game.className}`}
@@ -253,11 +275,11 @@ export default function AppHome() {
 
                 <div className="game-card-overlay" />
 
-                <span className="game-number">{game.number}</span>
+                <span className="game-number">{String(index + 1).padStart(2, '0')}</span>
 
                 <span
                   className={`game-status ${
-                    game.id === 'last-survivor' ? 'status-active' : ''
+                    game.playable || game.id === 'last-survivor' ? 'status-active' : ''
                   }`}
                 >
                   <span className="status-dot" />

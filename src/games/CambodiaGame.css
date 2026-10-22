@@ -1,0 +1,130 @@
+.angkor-page {
+  --angkor-mint: #b1f2d7;
+  --angkor-gold: #e9c791;
+  min-height: 100vh;
+  padding: 0 32px;
+  color: #f0eee4;
+  background: radial-gradient(ellipse at 50% 16%, #173331 0, transparent 55%), #0a1718;
+  font-family: 'DM Sans', 'Leelawadee UI', system-ui, sans-serif;
+  text-align: left;
+  color-scheme: dark;
+}
+.angkor-page button, .angkor-page a { -webkit-tap-highlight-color: transparent; }
+.angkor-page button { cursor: pointer; font: inherit; }
+.angkor-page button:disabled { cursor: default; opacity: .4; }
+.angkor-page button:focus-visible, .angkor-page a:focus-visible, .angkor-canvas:focus-visible { outline: 2px solid var(--angkor-mint); outline-offset: 5px; }
+.angkor-shell { width: min(100%, 1120px); margin: 0 auto; }
+.angkor-topbar { min-height: 75px; display: flex; align-items: center; justify-content: space-between; gap: 18px; border-bottom: 1px solid #bad8cd1a; }
+.angkor-back, .angkor-studio, .angkor-prototype { display: inline-flex; align-items: center; gap: 9px; font-size: 10px; letter-spacing: 1.4px; }
+.angkor-back { color: #b5c4bd; letter-spacing: .3px; font-size: 12px; }
+.angkor-back:hover { color: var(--angkor-mint); }
+.angkor-studio { color: #e3e8da; font-weight: 700; }
+.angkor-studio > span { width: 6px; height: 6px; border-radius: 50%; background: var(--angkor-mint); box-shadow: 0 0 14px #b1f2d755; }
+.angkor-prototype { font-size: 8px; padding: 7px 10px; color: #9fae9d; border: 1px solid #bad8cd24; border-radius: 3px; }
+.angkor-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 45px 0 30px; }
+.angkor-page .angkor-eyebrow { color: var(--angkor-gold); font-size: 9px; font-weight: 600; letter-spacing: 2.1px; line-height: 1.8; }
+.angkor-heading h1 { margin: 12px 0 10px; font: 700 clamp(28px, 4vw, 46px)/1.3 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: .8px; color: #f0eee4; }
+.angkor-heading h1 > span:first-child { color: var(--angkor-mint); }
+.angkor-heading h1 .angkor-khmer { display: inline-block; margin-left: 20px; color: var(--angkor-gold); font: 400 24px/1.8 'Leelawadee UI', 'Noto Sans Khmer', sans-serif; letter-spacing: 0; }
+.angkor-intro { max-width: 620px; font-size: 12px; line-height: 2; color: #9dad9f; }
+.angkor-edition { display: flex; align-items: center; gap: 15px; color: var(--angkor-gold); flex-shrink: 0; }
+.angkor-edition > span { font-size: 8px; line-height: 2; letter-spacing: 1.7px; color: #8fa59c; }
+.angkor-edition strong { font-weight: 500; color: #c5d7c9; }
+.angkor-game-panel { border: 1px solid #b1d2b82b; border-radius: 12px; overflow: hidden; background: #0d201f; box-shadow: 0 25px 80px #0003; }
+.angkor-hud { min-height: 70px; display: flex; align-items: center; gap: 28px; padding: 12px 25px; background: #102523; border-bottom: 1px solid #b1d2b81a; }
+.angkor-health { display: flex; gap: 6px; color: #385349; flex-shrink: 0; }
+.angkor-health .is-full { fill: #ecb29d; color: #ecb29d; }
+.angkor-stat { display: flex; align-items: center; gap: 10px; color: var(--angkor-mint); }
+.angkor-stat > span { display: flex; flex-direction: column; font-size: 8px; line-height: 1.6; letter-spacing: 1.2px; color: #92aa9d; }
+.angkor-stat strong { color: #edf3e7; font-size: 18px; letter-spacing: 0; }
+.angkor-stat small { color: #759083; font-size: 12px; font-weight: 400; margin-left: 3px; }
+.angkor-clock { margin-left: auto; display: flex; align-items: center; gap: 13px; }
+.angkor-clock > span { font-size: 8px; letter-spacing: 1.3px; color: #92aa9d; }
+.angkor-clock strong { font-size: 24px; font-variant-numeric: tabular-nums; color: var(--angkor-gold); }
+.angkor-clock.is-urgent strong { color: #ffb39e; }
+.angkor-pause { display: grid; place-items: center; width: 34px; height: 34px; background: #ffffff08; border: 1px solid #b1d2b82b; border-radius: 6px; color: #e1e8dc; flex-shrink: 0; }
+.angkor-stage { position: relative; isolation: isolate; }
+.angkor-canvas { position: relative; width: 100%; aspect-ratio: 8 / 5; background: #102e2d; }
+.angkor-canvas canvas { display: block; }
+.angkor-overlay { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 18px; background: #061615bc; backdrop-filter: blur(3px); }
+.angkor-overlay.is-welcome { background: linear-gradient(180deg, #06161566, #061615db); }
+.angkor-overlay-card { width: min(100%, 510px); padding: 24px; text-align: center; }
+.angkor-overlay-mark { display: inline-grid; place-items: center; width: 58px; height: 58px; margin-bottom: 15px; border: 1px solid #e9c79150; color: var(--angkor-gold); background: #e9c7910a; border-radius: 50%; }
+.angkor-overlay-card h2 { margin: 14px 0 8px; font: 400 clamp(22px, 3.7vw, 38px)/1.8 'Leelawadee UI', 'Noto Sans Khmer', sans-serif; color: #f5e6c8; letter-spacing: 0; }
+.angkor-overlay-card h3 { margin: 0 0 12px; font-size: 19px; font-weight: 500; color: #e8f0e7; }
+.angkor-overlay-copy { max-width: 390px; margin: 0 auto 24px; color: #acbdb1; font-size: 12px; line-height: 1.9; }
+.angkor-primary { display: inline-flex; justify-content: center; align-items: center; gap: 10px; min-height: 47px; padding: 12px 23px; border: 1px solid #d9f9c5; border-radius: 5px; background: #d9f9c5; color: #16362b; font-size: 12px !important; font-weight: 700 !important; transition: background .15s, transform .15s; }
+.angkor-primary:hover { background: #ebffde; transform: translateY(-1px); }
+.angkor-overlay-note { display: block; margin-top: 18px; color: #8fa597; font-size: 10px; }
+.angkor-game-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; min-height: 43px; padding: 10px 22px; border-top: 1px solid #b1d2b81a; color: #a7bdb0; }
+.angkor-game-footer > p { display: flex; align-items: center; gap: 9px; font-size: 10px; line-height: 1.7; }
+.angkor-game-footer > p > span { width: 4px; height: 4px; flex-shrink: 0; background: var(--angkor-gold); border-radius: 50%; }
+.angkor-game-footer > span { display: inline-flex; align-items: center; gap: 5px; color: #c0d2a6; font-size: 8px; letter-spacing: 1px; white-space: nowrap; }
+.angkor-controls { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 20px 0; }
+.angkor-keyboard-help { display: flex; flex-wrap: wrap; gap: 12px 23px; }
+.angkor-keyboard-help > div { display: flex; align-items: center; gap: 8px; color: #8fa69a; font-size: 10px; }
+.angkor-key { padding: 3px 6px; border: 1px solid #b1d2b830; border-bottom-width: 2px; border-radius: 4px; color: #c1d1c4; font: 9px/1.7 monospace; letter-spacing: .7px; }
+.angkor-touch-controls { display: flex; gap: 20px; align-items: center; }
+.angkor-dpad { display: grid; grid-template: repeat(2, 37px) / repeat(3, 37px); gap: 4px; }
+.angkor-direction { display: grid; place-items: center; background: #142d28; border: 1px solid #b1d2b833; border-radius: 5px; color: #c4dbc5; touch-action: none; user-select: none; }
+.angkor-direction:active { background: #3d5945; }
+.angkor-direction-up { grid-column: 2; }
+.angkor-direction-left { grid-column: 1; grid-row: 2; }
+.angkor-direction-down { grid-column: 2; grid-row: 2; }
+.angkor-direction-right { grid-column: 3; grid-row: 2; }
+.angkor-dash { width: 68px; height: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: #213b2c; border: 1px solid #c0d2a666; border-radius: 50%; color: #d6e3ae; touch-action: manipulation; user-select: none; }
+.angkor-dash > span { font-size: 8px; letter-spacing: 1px; }
+.angkor-how-to { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; border-top: 1px solid #bad8cd1a; padding: 27px 0; }
+.angkor-how-to article { display: flex; gap: 13px; }
+.angkor-how-to article > span { font: 18px/1.8 Georgia, serif; color: #759584; }
+.angkor-how-to h2 { color: #dfdbc4; font: 400 13px/2 'Leelawadee UI', 'Noto Sans Khmer', sans-serif; margin: 0 0 5px; letter-spacing: 0; }
+.angkor-how-to p { font-size: 10px; color: #8da598; line-height: 1.9; max-width: 230px; }
+.angkor-bottom { padding: 14px 0 27px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #bad8cd1a; color: #698778; font-size: 8px; letter-spacing: 1px; }
+.angkor-bottom a { display: inline-flex; align-items: center; gap: 7px; font-size: 10px; letter-spacing: 0; color: #b5c7b9; }
+@media (min-width: 1100px) and (pointer: fine) { .angkor-touch-controls { transform: scale(.8); transform-origin: right center; } }
+@media (max-width: 760px) {
+  .angkor-page { padding: 0 17px; }
+  .angkor-topbar { min-height: 61px; }
+  .angkor-prototype, .angkor-edition { display: none; }
+  .angkor-heading { padding: 27px 0 22px; }
+  .angkor-heading h1 .angkor-khmer { font-size: 20px; margin-left: 12px; }
+  .angkor-hud { gap: 16px; padding: 10px 13px; min-height: 64px; }
+  .angkor-health { gap: 3px; }
+  .angkor-health svg { width: 15px; }
+  .angkor-stat { gap: 5px; }
+  .angkor-stat > span { font-size: 7px; }
+  .angkor-clock > span { display: none; }
+  .angkor-clock strong { font-size: 20px; }
+  .angkor-how-to { gap: 15px; }
+  .angkor-controls { gap: 12px; }
+  .angkor-keyboard-help { flex-direction: column; gap: 8px; }
+  .angkor-game-footer { padding: 9px 12px; }
+}
+@media (max-width: 520px) {
+  .angkor-page .angkor-eyebrow { font-size: 7px; letter-spacing: 1.4px; }
+  .angkor-heading h1 .angkor-khmer { display: block; margin-left: 0; margin-top: 7px; }
+  .angkor-intro { font-size: 11px; }
+  .angkor-stage { min-height: 300px; }
+  .angkor-canvas { margin-top: 25px; margin-bottom: 25px; }
+  .angkor-overlay { padding: 12px; }
+  .angkor-overlay-card { padding: 8px; }
+  .angkor-overlay-mark { display: none; }
+  .angkor-overlay-card h2 { font-size: 23px; margin-top: 8px; }
+  .angkor-overlay-card h3 { font-size: 15px; margin-bottom: 9px; }
+  .angkor-overlay-copy { font-size: 10px; line-height: 1.7; margin-bottom: 15px; }
+  .angkor-primary { min-height: 43px; padding: 10px 13px; font-size: 10px !important; }
+  .angkor-overlay-note { font-size: 8px; margin-top: 12px; }
+  .angkor-game-footer > span { display: none; }
+  .angkor-hud { gap: 10px; }
+  .angkor-stat > svg { display: none; }
+  .angkor-pause { width: 29px; height: 29px; }
+  .angkor-touch-controls { gap: 12px; }
+  .angkor-dpad { grid-template: repeat(2, 40px) / repeat(3, 40px); }
+  .angkor-dash { width: 61px; height: 61px; }
+  .angkor-keyboard-help > div { font-size: 8px; gap: 5px; flex-wrap: wrap; }
+  .angkor-key { font-size: 8px; padding: 2px 4px; }
+  .angkor-how-to { grid-template-columns: 1fr; padding: 21px 0; gap: 16px; }
+  .angkor-how-to p { max-width: none; }
+  .angkor-bottom { align-items: flex-start; flex-direction: column; font-size: 7px; }
+}
+@media (prefers-reduced-motion: reduce) { .angkor-page *, .angkor-page *::before, .angkor-page *::after { transition: none !important; } }

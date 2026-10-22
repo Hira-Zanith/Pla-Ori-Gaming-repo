@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="600" y1="0" x2="600" y2="760" gradientUnits="userSpaceOnUse"><stop stop-color="#28504b"/><stop offset=".6" stop-color="#16372f"/><stop offset="1" stop-color="#091e1d"/></linearGradient>
+    <radialGradient id="sun"><stop stop-color="#f0d99d" stop-opacity=".7"/><stop offset="1" stop-color="#ecd097" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow"><stop stop-color="#ffd996" stop-opacity=".8"/><stop offset="1" stop-color="#ffd996" stop-opacity="0"/></radialGradient>
+    <radialGradient id="mint"><stop stop-color="#b7ffcc"/><stop offset="1" stop-color="#b7ffcc" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v760H0z"/>
+  <circle cx="600" cy="214" r="260" fill="url(#sun)"/>
+  <circle cx="600" cy="196" r="68" fill="#e6cf9a" opacity=".9"/>
+  <path fill="#203d33" d="m0 325 120-70 130 34 100-90 118 58 112-43 150 29 143-51 126 94 201-27v222H0z"/>
+  <g fill="#102a25" stroke="#57745b" stroke-width="3">
+    <path d="M265 460V328h25v-42h22v-36h18v-36h21v-35h19v35h21v36h18v36h22v42h25v132z"/>
+    <path d="M744 460V328h25v-42h22v-36h18v-36h21v-35h19v35h21v36h18v36h22v42h25v132z"/>
+    <path d="M444 460V285h30v-48h26v-47h25v-45h25v-38h25V67h25v40h25v38h25v45h25v47h26v48h30v175z"/>
+    <path d="M209 462h782v33H209zM173 496h854v25H173zM131 524h938v23H131z"/>
+  </g>
+  <g fill="#081e1b"><path d="M557 460v-99a30 30 0 0 1 60 0v99zM326 460v-77a21 21 0 0 1 42 0v77zM823 460v-77a21 21 0 0 1 42 0v77z"/><path d="M0 561q180-90 369-18t431-3 400 0v220H0z"/></g>
+  <g fill="#355441" opacity=".7"><ellipse cx="131" cy="655" rx="113" ry="27"/><ellipse cx="1077" cy="650" rx="126" ry="23"/></g>
+  <g stroke="#1e3d2b" stroke-width="15"><path d="M96 466 80 220M1115 468l22-252"/></g>
+  <g fill="#173e2d"><path d="M80 220Q-7 96-66 207q73-35 146 13M80 220Q30 65 166 105q-77 33-86 115M80 220q48-126 151-51-82 1-151 51M1137 216q-106-137-172-15 96-33 172 15M1137 216q-13-155 93-109-63 31-93 109M1137 216q80-106 147-8-84-31-147 8"/></g>
+  <g>
+    <circle cx="333" cy="550" r="89" fill="url(#glow)"/><circle cx="859" cy="550" r="89" fill="url(#glow)"/>
+    <g fill="#bd9660" stroke="#e4c58c" stroke-width="3"><path d="M320 570h26v-66h-26zM846 570h26v-66h-26z"/><path d="m309 504 24-23 24 23zM835 504l24-23 24 23z"/></g>
+    <path fill="#ffe6a3" d="M326 513h14v29h-14zM852 513h14v29h-14z"/>
+  </g>
+  <g fill="url(#mint)"><circle cx="442" cy="573" r="17"/><circle cx="751" cy="607" r="15"/><circle cx="703" cy="515" r="13"/><circle cx="228" cy="588" r="12"/><circle cx="934" cy="589" r="14"/><circle cx="564" cy="557" r="11"/></g>
+  <g transform="translate(598 615)"><ellipse cy="27" rx="23" ry="8" fill="#061614"/><path d="M-13 0h26l5 27h-36z" fill="#b5d4bd"/><circle cy="-13" r="14" fill="#e0bc88"/><path d="M-23-16q23-26 46 0z" fill="#b69a62"/><path d="m-14 2 29 8-3 8-29-8z" fill="#c75e56"/><path d="m-8 5 4 1m5 2 4 1m5 1 4 1" stroke="#fff1cb" stroke-width="3"/></g>
+  <text x="600" y="709" text-anchor="middle" fill="#e9d6ad" font-family="Georgia,serif" font-size="29" letter-spacing="12">ANGKOR LANTERNS</text>
+</svg>

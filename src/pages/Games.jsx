@@ -2,17 +2,48 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Search, ArrowUpRight, Gamepad2 } from 'lucide-react'
+import angkorCover from '../games/cambodia/angkor-cover.svg'
+import monsoonCover from '../games/monsoon/monsoon-cover.svg'
+import emberwakeCover from '../games/emberwake/assets/forest-background.png'
+import survivorCover from '../games/survival/survivor-cover.svg'
 import '../App.css'
 
 const games = [
   {
+    id: 'emberwake',
+    title: 'EMBERWAKE',
+    genre: 'Platformer',
+    description: 'Carry the last light through three perilous realms. Double jump, dash, battle the shadows, and confront the final guardian.',
+    status: 'PLAYABLE',
+    playable: true,
+    image: emberwakeCover,
+  },
+  {
+    id: 'monsoon-post',
+    title: 'MONSOON POST',
+    genre: 'Arcade',
+    description: 'Steer a wooden mailboat through three stormy river crossings. Gather parcels, dodge driftwood, and bring the post home.',
+    status: 'PLAYABLE',
+    playable: true,
+    image: monsoonCover,
+  },
+  {
+    id: 'angkor-lanterns',
+    title: 'ANGKOR LANTERNS',
+    genre: 'Adventure',
+    description: 'ពន្លឺអង្គរ · Gather fireflies, light three lanterns, and escape shadow wisps in a Cambodian-inspired twilight garden.',
+    status: 'PLAYABLE PROTOTYPE',
+    playable: true,
+    image: angkorCover,
+  },
+  {
     id: 'last-survivor',
     title: 'LAST SURVIVOR',
     genre: 'Survival',
-    description: 'Explore a dangerous world. Gather resources. Stay alive.',
-    status: 'IN DEVELOPMENT',
-    image:
-      'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=900&q=85',
+    description: 'Outlast three enemy types in a dark forest. Move, auto-fire, collect health packs, and chase your survival record.',
+    status: 'PLAYABLE',
+    playable: true,
+    image: survivorCover,
   },
   {
     id: 'neon-velocity',
@@ -34,7 +65,7 @@ const games = [
   },
 ]
 
-const categories = ['All Games', 'Survival', 'Racing', 'Adventure']
+const categories = ['All Games', 'Platformer', 'Arcade', 'Survival', 'Racing', 'Adventure']
 
 export default function Games() {
   const [search, setSearch] = useState('')
@@ -72,7 +103,7 @@ export default function Games() {
 
         <div className="catalog-stats">
           <div><strong>{games.length.toString().padStart(2, '0')}</strong><span>PROJECTS</span></div>
-          <div><strong>01</strong><span>ORIGINAL GAME</span></div>
+          <div><strong>{games.filter((game) => game.playable).length.toString().padStart(2, '0')}</strong><span>PLAYABLE GAMES</span></div>
           <div><strong>∞</strong><span>ADVENTURES</span></div>
         </div>
       </section>

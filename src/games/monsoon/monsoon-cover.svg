@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" fill="none">
+  <defs>
+    <linearGradient id="night" x1="600" y1="0" x2="600" y2="800" gradientUnits="userSpaceOnUse"><stop stop-color="#24414a"/><stop offset="1" stop-color="#102c38"/></linearGradient>
+    <linearGradient id="river" x1="330" y1="170" x2="690" y2="800" gradientUnits="userSpaceOnUse"><stop stop-color="#517571"/><stop offset=".55" stop-color="#284c55"/><stop offset="1" stop-color="#173744"/></linearGradient>
+    <radialGradient id="moon"><stop stop-color="#f1d5a1" stop-opacity=".45"/><stop offset="1" stop-color="#f1d5a1" stop-opacity="0"/></radialGradient>
+    <radialGradient id="light"><stop stop-color="#fac185" stop-opacity=".6"/><stop offset="1" stop-color="#fac185" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#night)" d="M0 0h1200v800H0z"/>
+  <circle cx="760" cy="141" r="140" fill="url(#moon)"/><circle cx="760" cy="141" r="42" fill="#dfd2a4"/><circle cx="777" cy="129" r="38" fill="#29454b"/>
+  <path fill="#35534e" d="m0 238 99-61 109 37 160-84 128 75 101-42 99 73 95-36 124 45 122-97 133 64 130-43v286H0z"/>
+  <path fill="#243e39" d="M0 325q204-114 383-63t386-2 431 38v502H0z"/>
+  <path fill="url(#river)" d="M574 246q190 70 30 171T660 800H288q-139-144 60-245t116-197 110-112"/>
+  <path stroke="#72948a" stroke-opacity=".4" stroke-width="4" d="M565 270q143 57 20 141T435 566t-37 211"/>
+  <path stroke="#9cb2a0" stroke-opacity=".15" stroke-width="9" d="m543 328 58 5m-76 71 44 6m-80 79 61 11m-150 94 70 11m-67 83 85 13m-45 93 86 1"/>
+  <g fill="#8da28a" opacity=".2"><ellipse cx="448" cy="559" rx="30" ry="5"/><ellipse cx="535" cy="461" rx="23" ry="4"/><ellipse cx="551" cy="369" rx="17" ry="3"/></g>
+  <g>
+    <path stroke="#46604a" stroke-width="9" d="m112 501-8-159m970 156 12-178M210 712l-9-154"/>
+    <g fill="#3a5d48"><path d="M104 342q-87-123-135-9 71-33 135 9M104 342q-12-140 83-96-66 27-83 96M104 342q68-105 125-5-76-23-125 5M1086 320q-91-113-139-5 67-29 139 5M1086 320q3-145 91-84-65 19-91 84M1086 320q80-90 124 12-64-26-124-12M201 558q-92-100-132-7 68-28 132 7M201 558q-9-140 89-99-66 23-89 99M201 558q65-88 121 2-70-23-121-2"/></g>
+  </g>
+  <g transform="translate(800 420)">
+    <ellipse cx="40" cy="33" rx="100" ry="75" fill="url(#light)"/>
+    <path stroke="#6e6d52" stroke-width="6" d="M2 7v61m72-61v61"/><path fill="#4d5b48" d="M-8-39h96v67H-8z"/><path fill="#b48860" d="m-27-39 66-49 67 49z"/><path fill="#dca77a" d="m-17-39 56-39 56 39z"/><path fill="#f2d09b" d="M5-19h16v20H5zm47 0h16v20H52z"/><path fill="#263e37" d="M29-13h15v41H29z"/>
+  </g>
+  <g transform="translate(445 598) rotate(9)">
+    <ellipse cy="12" rx="48" ry="78" fill="#17313b" opacity=".65"/>
+    <path d="M0-76Q61-14 0 80q-61-94 0-156" fill="#9b7155" stroke="#c49a70" stroke-width="4"/>
+    <path d="M0-57q33 58 0 116-33-58 0-116" fill="#493e35"/>
+    <path stroke="#c4a075" stroke-width="7" d="M-23-24h46M-22 26h44"/>
+    <path fill="#cfae78" d="M-18 2h34v24h-34z"/><path stroke="#fae0ac" stroke-width="2" d="m-18 2 17 13L16 2M-1 15v11"/>
+    <ellipse cy="-21" rx="12" ry="13" fill="#ae7760"/><path fill="#446e64" d="m-12-15 23-2 8 22h-37z"/><path fill="#e0c99a" d="M-19-35q19-25 38 0-19 14-38 0"/>
+    <path stroke="#cf8b78" stroke-width="5" d="m-14-15 27 6"/>
+    <path stroke="#d1bc8b" stroke-width="4" d="m-12-7-38 52"/>
+    <path stroke="#ccba8c" stroke-width="8" stroke-linecap="round" d="m-51 43-10 15"/>
+  </g>
+  <g fill="#f2be7e"><circle cx="282" cy="398" r="2"/><circle cx="824" cy="629" r="2"/><circle cx="707" cy="524" r="2"/><circle cx="238" cy="549" r="2"/><circle cx="870" cy="377" r="2"/></g>
+  <text x="69" y="88" fill="#ede4ca" font-family="Georgia,serif" font-size="54" letter-spacing="1">MONSOON <tspan font-style="italic" fill="#edac8c">POST.</tspan></text>
+  <text x="73" y="119" fill="#9db2aa" font-family="Arial,sans-serif" font-size="12" letter-spacing="5">ONE BOAT. THREE VILLAGES.</text>
+</svg>
