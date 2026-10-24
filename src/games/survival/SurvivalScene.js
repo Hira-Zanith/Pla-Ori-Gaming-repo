@@ -29,6 +29,7 @@ export default class SurvivalScene extends Phaser.Scene {
     this.nextPublish = 0
     this.lastSignature = ''
     this.damageFlashUntil = 0
+    this.pickupNoticeUntil = 0
     this.createTextures()
     this.createWorld()
     this.keys = this.input.keyboard.addKeys('W,A,S,D,ESC,P,R')
@@ -199,6 +200,10 @@ export default class SurvivalScene extends Phaser.Scene {
     this.weapon = this.add.image(cx + 6, cy - 3, 'survivor-weapon').setOrigin(0.2, 0.5).setDepth(31)
     this.markerArt = this.add.graphics().setDepth(28)
     this.effectArt = this.add.graphics().setDepth(40)
+    this.pickupNotice = this.add.text(cx, cy, 'HEALTH RESTORED', {
+      fontFamily: 'Arial, sans-serif', fontSize: '11px', fontStyle: 'bold',
+      color: '#c9f5b9', stroke: '#0a2119', strokeThickness: 4,
+    }).setOrigin(0.5, 1).setDepth(45).setVisible(false)
     this.damageOverlay = this.add.rectangle(0, 0, 1, 1, 0xad4550, 0).setOrigin(0).setScrollFactor(0).setDepth(100)
   }
 
@@ -206,7 +211,11 @@ export default class SurvivalScene extends Phaser.Scene {
     const camera = this.cameras.main
     const width = this.scale.width
     const height = this.scale.height
-    camera.setZoom(width < 600 ? 0.8 : 1)
+    // Keep enough of the encounter visible on narrow portrait and short
+    // landscape screens, while retaining readable sprites and world edges.
+    const viewportZoom = Phaser.Math.Clamp(Math.min(width / 680, height / 520), 0.6, 1)
+    const worldZoom = Math.max(width / WORLD.width, height / WORLD.height)
+    camera.setZoom(Math.max(viewportZoom, worldZoom))
     camera.setBounds(0, 0, WORLD.width, WORLD.height)
     camera.centerOn(this.run.player.x, this.run.player.y)
     // Rectangle coordinates are camera-space and need to include the zoom span.
@@ -253,6 +262,12 @@ export default class SurvivalScene extends Phaser.Scene {
       if (Number.isFinite(lastHp) && enemy.hp < lastHp) image.setData('hitUntil', time + 90)
       image.setData('lastHp', enemy.hp)
       image.setTint(image.getData('hitUntil') > time ? 0xffe6bc : 0xffffff)
+      // A short arrival ring makes an on-screen spawn legible before contact.
+      const arrival = (time - enemy.spawnedAt) / 450
+      if (Number.isFinite(arrival) && arrival >= 0 && arrival < 1) {
+        marker.lineStyle(1, ENEMY_COLORS[enemy.kind], (1 - arrival) * 0.55)
+          .strokeCircle(enemy.x, enemy.y, enemy.radius + 8 + arrival * 12)
+      }
       if (enemy.hp < enemy.maxHp) {
         const width = enemy.kind === 'brute' ? 42 : 28
         const top = enemy.y - enemy.radius - 12
@@ -267,13 +282,26 @@ export default class SurvivalScene extends Phaser.Scene {
       marker.lineStyle(1, 0xa0efac, 0.33).strokeCircle(pickup.x, pickup.y, 22 * pulse)
     })
     this.renderEffects()
+    const noticeRemaining = this.pickupNoticeUntil - time
+    this.pickupNotice.setVisible(noticeRemaining > 0)
+      .setAlpha(Math.min(1, Math.max(0, noticeRemaining / 250)))
+    if (noticeRemaining > 0) {
+      const rise = this.reducedMotion ? 0 : (900 - noticeRemaining) / 75
+      this.pickupNotice.y = this.pickupNotice.getData('baseY') - rise
+    }
     this.damageOverlay.setAlpha(this.reducedMotion ? 0 : Math.max(0, (this.damageFlashUntil - time) / 190) * 0.13)
     // Fixed center following keeps the same speed and avoids camera lag on touch.
     this.cameras.main.centerOn(player.x, player.y)
   }
 
   addEffect(event) {
-    if (event.kind === 'hit' && Math.hypot(event.x - this.run.player.x, event.y - this.run.player.y) < 40) this.damageFlashUntil = this.run.time + 190
+    // Enemy hits near the ranger must not look like damage to the player.
+    if (event.kind === 'hit' && event.target === 'player') this.damageFlashUntil = this.run.time + 190
+    if (event.kind === 'pickup') {
+      this.pickupNoticeUntil = this.run.time + 900
+      this.pickupNotice.setText(`+${event.amount} HP  /  HEALTH RESTORED`)
+      this.pickupNotice.setPosition(event.x, event.y - 32).setData('baseY', event.y - 32)
+    }
     if (this.reducedMotion && event.kind === 'shot') return
     const color = event.kind === 'pickup' ? 0xb6efad : event.kind === 'hit' ? 0xffb28d : event.kind === 'kill' ? ENEMY_COLORS[event.enemyKind] || 0xe5ba82 : 0xe5f6b7
     const count = this.reducedMotion ? 2 : event.kind === 'kill' ? 8 : event.kind === 'pickup' ? 10 : event.kind === 'hit' ? 6 : 2
@@ -327,6 +355,7 @@ export default class SurvivalScene extends Phaser.Scene {
       startRun(this.run)
       this.sparks = []
       this.damageFlashUntil = 0
+      this.pickupNoticeUntil = 0
       // IDs restart with a run. Dispose old sprites rather than reusing a dead
       // enemy's texture or hit-flash metadata for a different enemy type.
       for (const images of [this.enemyImages, this.bulletImages, this.pickupImages]) {

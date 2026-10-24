@@ -6,9 +6,19 @@ import angkorCover from '../games/cambodia/angkor-cover.svg'
 import monsoonCover from '../games/monsoon/monsoon-cover.svg'
 import emberwakeCover from '../games/emberwake/assets/forest-background.png'
 import survivorCover from '../games/survival/survivor-cover.svg'
+import villageCover from '../games/khmer-village/village-cover.svg'
 import '../App.css'
 
 const games = [
+  {
+    id: 'khmer-village',
+    title: 'KHMER VILLAGE ADVENTURE',
+    genre: 'Adventure',
+    description: 'ដំណើរផ្សងព្រេងភូមិខ្មែរ · ស្គាល់អ្នកភូមិ ស្វែងយល់អំពីប្រពៃណី និងជួយរៀបចំការជួបជុំចូលឆ្នាំខ្មែរ។',
+    status: 'PLAYABLE',
+    playable: true,
+    image: villageCover,
+  },
   {
     id: 'emberwake',
     title: 'EMBERWAKE',

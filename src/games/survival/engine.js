@@ -145,7 +145,9 @@ function fireAtNearest(run) {
   player.angle = angle
   const x = player.x + Math.cos(angle) * 21
   const y = player.y + Math.sin(angle) * 21
-  run.bullets.push({ id: run.nextId++, x, y, angle, vx: Math.cos(angle) * BULLET_SPEED, vy: Math.sin(angle) * BULLET_SPEED, radius: 4, damage: BULLET_DAMAGE, life: 650 })
+  // Collision starts at the player so touching enemies cannot sit behind the
+  // muzzle and trap auto-aim forever. The flash still appears at the gun tip.
+  run.bullets.push({ id: run.nextId++, x: player.x, y: player.y, angle, vx: Math.cos(angle) * BULLET_SPEED, vy: Math.sin(angle) * BULLET_SPEED, radius: 4, damage: BULLET_DAMAGE, life: 650 })
   run.nextShotAt = run.time + FIRE_INTERVAL
   effect(run, 'shot', x, y, { angle })
   sound(run, 'shot')
@@ -255,8 +257,9 @@ function collectPickups(run) {
   run.pickups = run.pickups.filter((pickup) => {
     if (run.time >= pickup.expiresAt) return false
     if (run.player.hp >= run.player.maxHp || distanceSquared(pickup, run.player) > (pickup.radius + run.player.radius + 5) ** 2) return true
-    run.player.hp = Math.min(run.player.maxHp, run.player.hp + pickup.amount)
-    effect(run, 'pickup', pickup.x, pickup.y, { amount: pickup.amount })
+    const healed = Math.min(run.player.maxHp - run.player.hp, pickup.amount)
+    run.player.hp += healed
+    effect(run, 'pickup', pickup.x, pickup.y, { amount: healed })
     sound(run, 'pickup')
     return false
   })

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-label="A warm illustrated village with a wooden stilt house, palm trees and rice fields">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#e5d4a6"/><stop offset="1" stop-color="#f5e6bc"/></linearGradient><linearGradient id="land" x2="0" y2="1"><stop stop-color="#8fa36a"/><stop offset="1" stop-color="#355b47"/></linearGradient><pattern id="rice" width="36" height="30" patternUnits="userSpaceOnUse"><path d="M18 30V11m0 12-7-10m7 5 8-12" stroke="#c2ca78" stroke-width="3" fill="none"/></pattern><g id="palm"><path d="M0 0Q15-85 2-165" stroke="#86613f" stroke-width="16" fill="none"/><path d="M2-165Q-63-216-94-149Q-49-171 2-165Q-58-146-61-85Q-28-139 2-165Q52-143 75-96Q82-157 2-165Q53-201 101-157Q71-228 2-165Q12-232-21-240Q-15-196 2-165" fill="#315b43"/><path d="M2-165Q-35-208-64-179M2-165Q44-189 73-174" stroke="#6d8c52" stroke-width="6" fill="none"/></g></defs>
+<path fill="url(#sky)" d="M0 0h1200v760H0z"/><circle cx="868" cy="147" r="73" fill="#fff0c4"/>
+<path d="M0 312Q230 215 440 299T900 276T1200 294V760H0" fill="#b7bc88"/><path d="M0 358Q240 309 560 345T1200 332V760H0" fill="url(#land)"/>
+<path d="M630 367 1200 361V620L600 552Z" fill="#7d975b"/><path d="M630 367 1200 361V620L600 552Z" fill="url(#rice)"/><path d="m633 382 567 22m-580 44 580 35m-590 29 590 49" stroke="#a7b97b" stroke-width="12"/>
+<path d="M475 760Q885 561 638 478T360 367" stroke="#d6bd82" stroke-width="104" fill="none"/><path d="M475 760Q885 561 638 478T360 367" stroke="#e8d3a0" stroke-width="74" fill="none"/>
+<ellipse cx="328" cy="543" rx="228" ry="56" fill="#304c3b" opacity=".25"/>
+<path d="M167 384h326v142H167z" fill="#936547"/><path d="M180 383h12v205h-12zm289 0h12v205h-12zM310 429h13v149h-13z" fill="#634c36"/><path d="M156 370h352v130H156z" fill="#b88554"/>
+<path d="M156 391h352m-352 23h352m-352 23h352m-352 23h352m-352 23h352" stroke="#976845" stroke-width="4"/>
+<path d="m110 376 219-166 226 166z" fill="#713e33"/><path d="m111 376 219-146 226 146z" fill="#a65e43"/><path d="m166 350 163-107 170 107M209 350l122-85 125 85" fill="none" stroke="#bd7951" stroke-width="7"/>
+<path d="M294 416h62v84h-62zm-100-14h48v53h-48zm222 0h48v53h-48z" fill="#443f2e"/><path d="M300 500h51l42 107h-123z" fill="#9c754d"/><path d="M289 529h73m-80 20h88m-96 22h104m-112 22h120" stroke="#d4b27b" stroke-width="8"/>
+<use href="#palm" x="91" y="475"/><use href="#palm" x="1020" y="490" transform="rotate(5 1020 490)"/><use href="#palm" x="1124" y="595"/>
+<g transform="translate(653 569)"><ellipse cy="20" rx="22" ry="9" fill="#526144" opacity=".4"/><path d="M-13-5h26v26h-26z" fill="#ae633d"/><circle cy="-21" r="14" fill="#d6a573"/><path d="M-14-23q1-23 27-3" stroke="#4e4232" stroke-width="9" fill="none"/><path d="m-12-1 25 12" stroke="#e6c875" stroke-width="6"/></g>
+<path d="M0 659q104-68 230 12t267 42v47H0zm852 101q62-116 187-106t161-38v144" fill="#315642"/>
+<path d="M0 0h1200v760H0z" fill="none" stroke="#f6e6bb" stroke-width="20" opacity=".25"/>
+</svg>

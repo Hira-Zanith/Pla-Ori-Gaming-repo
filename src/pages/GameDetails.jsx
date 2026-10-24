@@ -5,9 +5,19 @@ import angkorCover from '../games/cambodia/angkor-cover.svg'
 import monsoonCover from '../games/monsoon/monsoon-cover.svg'
 import emberwakeCover from '../games/emberwake/assets/forest-background.png'
 import survivorCover from '../games/survival/survivor-cover.svg'
+import villageCover from '../games/khmer-village/village-cover.svg'
 import '../App.css'
 
 const gameInfo = {
+  'khmer-village': {
+    title: 'KHMER VILLAGE ADVENTURE',
+    genre: 'ADVENTURE · KHMER CULTURE',
+    status: 'PLAYABLE',
+    description:
+      'ដំណើរផ្សងព្រេងភូមិខ្មែរ — ដើរលេងក្នុងភូមិស្រមៃ ជួបអ្នកភូមិចិត្តល្អ និងបំពេញបេសកកម្ម ៤។ ស្វែងយល់អំពីសំពះ ក្រមា សំពត់ ការរៀបចំចូលឆ្នាំខ្មែរ និងសកម្មភាពសង្កេតដែលទទួលគំនិតពីល្បែងលាក់កន្សែង។ ប្រើ WASD ឬគ្រាប់ព្រួញដើម្បីដើរ និង E ឬ Space ដើម្បីនិយាយ។ មានប៊ូតុងប៉ះសម្រាប់ទូរសព្ទ និងរក្សាទុកដំណើរលេងលើឧបករណ៍នេះ។',
+    image: villageCover,
+    playPath: '/play/khmer-village',
+  },
   emberwake: {
     title: 'EMBERWAKE',
     genre: 'PLATFORMER · ACTION ADVENTURE',

@@ -1,411 +1,199 @@
-
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Phaser from 'phaser'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronRight, Crosshair, Expand, Heart, Pause, Play, Radio, RotateCcw, Shield, Skull, Trophy, Volume2, VolumeX, X } from 'lucide-react'
+import SurvivalScene, { SURVIVOR_COMMAND, SURVIVOR_SOUND, SURVIVOR_STATE } from './survival/SurvivalScene'
+import { createSurvivorAudio } from './survival/audio'
+import { readSurvivorSave, saveSurvivorResult, saveSurvivorSettings } from './survival/storage'
+import cover from './survival/survivor-cover.svg'
+import './SurvivalGame.css'
 
-class SurvivalScene extends Phaser.Scene {
-  constructor() {
-    super('SurvivalScene')
+const initialState = { phase: 'ready', health: 100, maxHealth: 100, elapsed: 0, kills: 0, score: 0, wave: 1, enemyCount: 0, healthPickupCount: 0, invulnerable: false }
+const formatTime = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
+const formatScore = (score) => String(score).padStart(5, '0')
+const directions = [
+  { name: 'up', x: 0, y: -1, Icon: ArrowUp },
+  { name: 'left', x: -1, y: 0, Icon: ArrowLeft },
+  { name: 'down', x: 0, y: 1, Icon: ArrowDown },
+  { name: 'right', x: 1, y: 0, Icon: ArrowRight },
+]
+
+function DirectionPad({ active, onMove }) {
+  const held = useRef(new Map())
+  const [pressed, setPressed] = useState([])
+  const update = (key, direction) => {
+    if (direction) held.current.set(key, direction)
+    else held.current.delete(key)
+    const values = [...held.current.values()]
+    onMove(values.reduce((sum, value) => sum + value.x, 0), values.reduce((sum, value) => sum + value.y, 0))
+    setPressed(values.map((value) => value.name))
   }
-
-  create() {
-    this.gameOver = false
-    this.health = 100
-    this.survivalTime = 0
-    this.lastHitAt = 0
-    this.enemySpeed = 65
-
-    const { width, height } = this.scale
-
-    // Background
-    this.cameras.main.setBackgroundColor('#07130f')
-
-    const forest = this.add.graphics()
-    forest.lineStyle(1, 0x163326, 0.45)
-
-    for (let x = 0; x < width; x += 40) {
-      forest.lineBetween(x, 0, x, height)
-    }
-
-    for (let y = 0; y < height; y += 40) {
-      forest.lineBetween(0, y, width, y)
-    }
-
-    // Forest decorations
-    for (let i = 0; i < 45; i++) {
-      const x = Phaser.Math.Between(20, width - 20)
-      const y = Phaser.Math.Between(20, height - 20)
-
-      this.add.circle(
-        x,
-        y,
-        Phaser.Math.Between(8, 18),
-        0x123d29,
-        0.7
-      ).setDepth(0)
-    }
-
-    // Player
-    this.player = this.add.circle(
-      width / 2,
-      height / 2,
-      13,
-      0x37e6d0
-    ).setDepth(2)
-
-    this.physics.add.existing(this.player)
-    this.player.body.setCircle(13)
-    this.player.body.setCollideWorldBounds(true)
-    this.player.body.setDamping(true)
-    this.player.body.setDrag(0.82)
-    this.player.body.setMaxVelocity(220)
-
-    // Keyboard controls
-    this.cursors = this.input.keyboard.createCursorKeys()
-
-    this.keys = this.input.keyboard.addKeys({
-      up: 'W',
-      down: 'S',
-      left: 'A',
-      right: 'D',
-      restart: 'R'
-    })
-
-    // Enemies
-    this.enemies = this.physics.add.group()
-
-    this.physics.add.overlap(
-      this.player,
-      this.enemies,
-      this.hitPlayer,
-      undefined,
-      this
-    )
-
-    // HUD
-    const hudStyle = {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '18px',
-      color: '#ffffff',
-      backgroundColor: '#101c19',
-      padding: { x: 12, y: 9 }
-    }
-
-    this.healthText = this.add.text(
-      18, 18, '', hudStyle
-    ).setDepth(10).setScrollFactor(0)
-
-    this.timeText = this.add.text(
-      18, 58, '', hudStyle
-    ).setDepth(10).setScrollFactor(0)
-
-    this.add.text(
-      width - 18,
-      20,
-      'LAST SURVIVOR',
-      {
-        fontFamily: 'Arial, sans-serif',
-        fontSize: '16px',
-        color: '#37e6d0',
-        fontStyle: 'bold'
-      }
-    ).setOrigin(1, 0).setDepth(10)
-
-    this.updateHUD()
-
-    // Survival timer
-    this.timerEvent = this.time.addEvent({
-      delay: 1000,
-      loop: true,
-      callback: () => {
-        if (!this.gameOver) {
-          this.survivalTime += 1
-          this.updateHUD()
-        }
-      }
-    })
-
-    // Spawn enemies
-    this.spawnEvent = this.time.addEvent({
-      delay: 1800,
-      loop: true,
-      callback: this.spawnEnemy,
-      callbackScope: this
-    })
-
-    // Instructions
-    this.add.text(
-      width / 2,
-      height - 22,
-      'MOVE: WASD / ARROW KEYS',
-      {
-        fontFamily: 'Arial, sans-serif',
-        fontSize: '12px',
-        color: '#8fa99c'
-      }
-    ).setOrigin(0.5).setDepth(10)
-  }
-
-  spawnEnemy() {
-    if (this.gameOver) return
-
-    const { width, height } = this.scale
-    const side = Phaser.Math.Between(0, 3)
-
-    let x
-    let y
-
-    if (side === 0) {
-      x = Phaser.Math.Between(0, width)
-      y = 0
-    } else if (side === 1) {
-      x = width
-      y = Phaser.Math.Between(0, height)
-    } else if (side === 2) {
-      x = Phaser.Math.Between(0, width)
-      y = height
-    } else {
-      x = 0
-      y = Phaser.Math.Between(0, height)
-    }
-
-    const enemy = this.add.circle(x, y, 12, 0xff5378)
-
-    this.physics.add.existing(enemy)
-    enemy.body.setCircle(12)
-    enemy.body.setCollideWorldBounds(true)
-
-    this.enemies.add(enemy)
-  }
-
-  hitPlayer() {
-    if (this.gameOver) return
-
-    const now = this.time.now
-
-    // Prevent damage on every frame
-    if (now - this.lastHitAt < 900) return
-
-    this.lastHitAt = now
-    this.health = Math.max(0, this.health - 15)
-
-    this.cameras.main.shake(100, 0.004)
-    this.updateHUD()
-
-    if (this.health <= 0) {
-      this.endGame()
-    }
-  }
-
-  updateHUD() {
-    const minutes = Math.floor(this.survivalTime / 60)
-    const seconds = this.survivalTime % 60
-
-    this.healthText.setText(
-      `❤️ HEALTH: ${this.health}%`
-    )
-
-    this.timeText.setText(
-      `⏱ SURVIVED: ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
-    )
-  }
-
-  endGame() {
-    if (this.gameOver) return
-
-    this.gameOver = true
-    this.physics.pause()
-    this.spawnEvent.remove()
-
-    const { width, height } = this.scale
-
-    this.add.rectangle(
-      width / 2,
-      height / 2,
-      width,
-      height,
-      0x020806,
-      0.82
-    ).setDepth(20)
-
-    this.add.text(
-      width / 2,
-      height / 2 - 70,
-      'GAME OVER',
-      {
-        fontFamily: 'Arial, sans-serif',
-        fontSize: '46px',
-        fontStyle: 'bold',
-        color: '#ff5378'
-      }
-    ).setOrigin(0.5).setDepth(21)
-
-    this.add.text(
-      width / 2,
-      height / 2 - 12,
-      `You survived ${this.survivalTime} seconds`,
-      {
-        fontFamily: 'Arial, sans-serif',
-        fontSize: '18px',
-        color: '#ffffff'
-      }
-    ).setOrigin(0.5).setDepth(21)
-
-    const restart = this.add.text(
-      width / 2,
-      height / 2 + 55,
-      '↻  PLAY AGAIN',
-      {
-        fontFamily: 'Arial, sans-serif',
-        fontSize: '20px',
-        fontStyle: 'bold',
-        color: '#07130f',
-        backgroundColor: '#37e6d0',
-        padding: { x: 22, y: 14 }
-      }
-    ).setOrigin(0.5).setDepth(21)
-
-    restart.setInteractive({ useHandCursor: true })
-
-    restart.on('pointerdown', () => {
-      this.scene.restart()
-    })
-  }
-
-  update() {
-    if (this.gameOver) {
-      if (Phaser.Input.Keyboard.JustDown(this.keys.restart)) {
-        this.scene.restart()
-      }
-      return
-    }
-
-    const body = this.player.body
-    const speed = 190
-
-    let vx = 0
-    let vy = 0
-
-    if (this.cursors.left.isDown || this.keys.left.isDown) {
-      vx = -speed
-    } else if (
-      this.cursors.right.isDown ||
-      this.keys.right.isDown
-    ) {
-      vx = speed
-    }
-
-    if (this.cursors.up.isDown || this.keys.up.isDown) {
-      vy = -speed
-    } else if (
-      this.cursors.down.isDown || this.keys.down.isDown
-    ) {
-      vy = speed
-    }
-
-    // Normalize diagonal movement
-    const movement = new Phaser.Math.Vector2(vx, vy)
-
-    if (movement.length() > 0) {
-      movement.normalize().scale(speed)
-    }
-
-    body.setAcceleration(movement.x * 5, movement.y * 5)
-
-    // Enemies chase the player
-    this.enemies.children.iterate((enemy) => {
-      if (!enemy || !enemy.body) return
-
-      this.physics.moveToObject(
-        enemy,
-        this.player,
-        this.enemySpeed + Math.min(this.survivalTime, 80)
-      )
-    })
-  }
+  return <div className="survivor-direction-pad" role="group" aria-label="Touch movement controls">
+    <Crosshair className="survivor-pad-center" size={15} aria-hidden="true" />
+    {directions.map(({ Icon, ...direction }) => <button key={direction.name} type="button" className={`survivor-pad-${direction.name} ${pressed.includes(direction.name) ? 'is-held' : ''}`} disabled={!active} aria-label={`Move ${direction.name}`}
+      onPointerDown={(event) => { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); update(event.pointerId, direction) }}
+      onPointerUp={(event) => update(event.pointerId)} onPointerCancel={(event) => update(event.pointerId)} onLostPointerCapture={(event) => update(event.pointerId)}
+      onKeyDown={(event) => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); update(`key-${direction.name}`, direction) } }}
+      onKeyUp={(event) => { if (event.key === ' ' || event.key === 'Enter') update(`key-${direction.name}`) }}
+      onBlur={() => update(`key-${direction.name}`)}><Icon size={23} /></button>)}
+  </div>
 }
 
 export default function SurvivalGame() {
-  const gameContainer = useRef(null)
+  const containerRef = useRef(null)
+  const frameRef = useRef(null)
+  const gameRef = useRef(null)
+  const audioRef = useRef(null)
+  const phaseRef = useRef('ready')
+  const [state, setState] = useState(initialState)
+  const [save, setSave] = useState(readSurvivorSave)
+  const saveRef = useRef(save)
+  const [booted, setBooted] = useState(false)
+  const [error, setError] = useState('')
+  const [fullscreen, setFullscreen] = useState(false)
+  const [notice, setNotice] = useState('')
 
   useEffect(() => {
-    if (!gameContainer.current) return
-
-    const game = new Phaser.Game({
-      type: Phaser.AUTO,
-      parent: gameContainer.current,
-      width: 960,
-      height: 600,
-      backgroundColor: '#07130f',
-      physics: {
-        default: 'arcade',
-        arcade: {
-          debug: false
+    let game
+    let observer
+    let resizeFrame
+    let disposed = false
+    let recorded = false
+    const audio = createSurvivorAudio()
+    audio.setMuted(saveRef.current.muted)
+    audioRef.current = audio
+    const onState = (next) => {
+      if (disposed) return
+      const previousPhase = phaseRef.current
+      if (next.phase === 'playing' && previousPhase === 'gameover') recorded = false
+      phaseRef.current = next.phase
+      audio.setMuted(saveRef.current.muted || next.phase === 'paused')
+      if (next.phase === 'playing' && ['paused', 'gameover'].includes(previousPhase)) void audio.unlock()
+      if (next.phase === 'gameover' && !recorded) {
+        recorded = true
+        const stored = saveSurvivorResult(next)
+        const current = saveRef.current
+        const records = { ...stored, muted: current.muted,
+          bestScore: Math.max(current.bestScore, stored.bestScore),
+          longestSurvival: Math.max(current.longestSurvival, stored.longestSurvival),
+          bestKills: Math.max(current.bestKills, stored.bestKills),
+          runs: Math.min(Number.MAX_SAFE_INTEGER, Math.max(current.runs + 1, stored.runs)),
         }
-      },
-      scale: {
-        mode: Phaser.Scale.FIT,
-        autoCenter: Phaser.Scale.CENTER_BOTH
-      },
-      scene: SurvivalScene
+        saveRef.current = records
+        setSave(records)
+      }
+      setState(next)
+      setBooted(true)
+    }
+    const resize = () => {
+      window.cancelAnimationFrame(resizeFrame)
+      resizeFrame = window.requestAnimationFrame(() => {
+        const parent = containerRef.current
+        if (!disposed && game?.isBooted && parent) {
+          const width = Math.max(1, Math.floor(parent.clientWidth))
+          const height = Math.max(1, Math.floor(parent.clientHeight))
+          if (game.scale.width !== width || game.scale.height !== height) game.scale.resize(width, height)
+        }
+      })
+    }
+    // StrictMode cancels its trial setup before a canvas or animation loop starts.
+    const bootFrame = window.requestAnimationFrame(() => {
+      const parent = containerRef.current
+      if (disposed || !parent) return
+      try {
+        game = new Phaser.Game({
+          type: Phaser.AUTO, parent,
+          width: parent.clientWidth || 960, height: parent.clientHeight || 540,
+          backgroundColor: '#10211e', input: { keyboard: { target: parent } },
+          scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH },
+          render: { antialias: true, roundPixels: true }, scene: SurvivalScene,
+          callbacks: { preBoot: (instance) => {
+            instance.registry.set('survivor:reducedMotion', window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true)
+            instance.events.on(SURVIVOR_STATE, onState)
+            instance.events.on(SURVIVOR_SOUND, ({ cue }) => audio.play(cue))
+          } },
+        })
+        gameRef.current = game
+        if (typeof ResizeObserver !== 'undefined') { observer = new ResizeObserver(resize); observer.observe(parent) }
+      } catch {
+        if (!disposed) setError('The forest could not load. Reload the page to try again.')
+      }
     })
-
+    const pause = () => gameRef.current?.events.emit(SURVIVOR_COMMAND, { type: 'pause' })
+    const onVisibility = () => { if (document.hidden) pause() }
+    const onFullscreen = () => { if (!disposed) setFullscreen(document.fullscreenElement === frameRef.current); resize() }
+    window.addEventListener('blur', pause)
+    window.addEventListener('resize', resize)
+    document.addEventListener('visibilitychange', onVisibility)
+    document.addEventListener('fullscreenchange', onFullscreen)
     return () => {
-      game.destroy(true)
+      disposed = true
+      window.cancelAnimationFrame(bootFrame)
+      window.cancelAnimationFrame(resizeFrame)
+      observer?.disconnect()
+      window.removeEventListener('blur', pause)
+      window.removeEventListener('resize', resize)
+      document.removeEventListener('visibilitychange', onVisibility)
+      document.removeEventListener('fullscreenchange', onFullscreen)
+      audio.destroy()
+      audioRef.current = null
+      gameRef.current = null
+      if (game) { game.events.off(SURVIVOR_STATE, onState); game.events.removeAllListeners(SURVIVOR_SOUND); game.destroy(true) }
     }
   }, [])
 
-  return (
-    <main
-      style={{
-        minHeight: '100vh',
-        background: '#07090e',
-        color: '#ffffff',
-        padding: '24px',
-        fontFamily: 'Arial, sans-serif'
-      }}
-    >
-      <div
-        style={{
-          maxWidth: '1100px',
-          margin: '0 auto'
-        }}
-      >
-        <a
-          href="/games/last-survivor"
-          style={{
-            color: '#37e6d0',
-            textDecoration: 'none'
-          }}
-        >
-          ← Back to Game Details
-        </a>
+  const command = (type, extra = {}) => gameRef.current?.events.emit(SURVIVOR_COMMAND, { type, ...extra })
+  const playCommand = (type) => {
+    command(type)
+    void audioRef.current?.unlock()
+    containerRef.current?.focus({ preventScroll: true })
+    if (['start', 'restart', 'resume'].includes(type) && !document.fullscreenElement) {
+      frameRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    }
+  }
+  const toggleSound = () => {
+    const muted = !saveRef.current.muted
+    saveSurvivorSettings({ muted })
+    const next = { ...saveRef.current, muted }
+    saveRef.current = next
+    setSave(next)
+    audioRef.current?.setMuted(muted || phaseRef.current === 'paused')
+    if (!muted) void audioRef.current?.unlock()
+    containerRef.current?.focus({ preventScroll: true })
+  }
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else if (frameRef.current?.requestFullscreen) await frameRef.current.requestFullscreen()
+      else setNotice('Fullscreen is unavailable in this browser. Rotate your device for a wider view.')
+    } catch { setNotice('Fullscreen is unavailable in this browser. You can keep playing here.') }
+    containerRef.current?.focus({ preventScroll: true })
+  }
+  const playing = state.phase === 'playing'
+  const paused = state.phase === 'paused'
+  const gameover = state.phase === 'gameover'
 
-        <h1 style={{ marginBottom: '8px' }}>
-          LAST <span style={{ color: '#37e6d0' }}>SURVIVOR</span>
-        </h1>
-
-        <p style={{ color: '#a4a8b5' }}>
-          Survive the forest. Avoid the enemies. Stay alive!
-        </p>
-
-        <div
-          ref={gameContainer}
-          style={{
-            width: '100%',
-            maxWidth: '960px',
-            margin: '24px auto',
-            border: '1px solid #24372f',
-            borderRadius: '12px',
-            overflow: 'hidden',
-            background: '#07130f'
-          }}
-        />
-
-        <p style={{ color: '#a4a8b5', textAlign: 'center' }}>
-          Use WASD or Arrow Keys to move. Avoid the red enemies.
-          Press R to restart after Game Over.
-        </p>
+  return <main className="survivor-page">
+    <header className="survivor-nav"><Link to="/games/last-survivor"><ArrowLeft size={15} /> GAME DETAILS</Link><Link to="/" className="survivor-brand"><Radio size={20} /> PLA ORI <span>GAMING</span></Link><span className="survivor-nav-label">ORIGINALS / 01</span></header>
+    <div className="survivor-heading"><div><p className="survivor-eyebrow">THE NIGHT IS LONG. KEEP MOVING.</p><h1>LAST <span>SURVIVOR</span><i>™</i></h1></div><div className="survivor-personal-best"><Trophy size={16} /><div><span>PERSONAL BEST</span><strong>{formatScore(save.bestScore)}</strong></div><div><span>LONGEST RUN</span><strong>{formatTime(save.longestSurvival)}</strong></div></div></div>
+    <section className={`survivor-frame survivor-phase-${state.phase} ${state.invulnerable ? 'survivor-taking-hit' : ''}`} ref={frameRef} aria-label="Last Survivor game">
+      <div className="survivor-hud">
+        <div className={`survivor-health ${state.health <= 25 ? 'is-low' : ''}`}><div><span><Heart size={12} /> VITALS</span><strong>{state.health}<small> / 100</small></strong></div><div className="survivor-health-track" role="progressbar" aria-label="Player health" aria-valuenow={state.health} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${state.health}%` }} /></div></div>
+        <div className="survivor-clock"><span>SURVIVAL TIME</span><strong>{formatTime(state.elapsed)}</strong></div>
+        <div className="survivor-stat"><span>KILLS</span><strong>{String(state.kills).padStart(2, '0')}</strong></div><div className="survivor-stat survivor-score"><span>SCORE</span><strong>{formatScore(state.score)}</strong></div>
+        <div className="survivor-tools"><button type="button" aria-label={save.muted ? 'Enable sound' : 'Mute sound'} onClick={toggleSound}>{save.muted ? <VolumeX size={17} /> : <Volume2 size={17} />}</button><button type="button" onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}>{fullscreen ? <X size={18} /> : <Expand size={17} />}</button><button type="button" className="survivor-pause" disabled={!playing && !paused} aria-label={paused ? 'Resume Last Survivor' : 'Pause Last Survivor'} onClick={() => playCommand(paused ? 'resume' : 'pause')}>{paused ? <Play size={17} /> : <Pause size={17} />}</button></div>
       </div>
-    </main>
-  )
+      <div className="survivor-viewport">
+        <div ref={containerRef} className="survivor-canvas" tabIndex={0} role="group" aria-label="Survival game world. Move with WASD or arrow keys. Shooting is automatic. Escape pauses." onBlur={() => command('release')} />
+        {playing && <><div className="survivor-field-label"><span /> RELAY 07 <i>/</i> THREAT {String(state.wave).padStart(2, '0')}</div><div className="survivor-field-status"><Crosshair size={12} /> AUTO-FIRE ACTIVE {state.healthPickupCount > 0 && <span><Heart size={11} /> MEDKITS AVAILABLE</span>}</div></>}
+        {state.phase === 'ready' && !error && <div className="survivor-start" style={{ backgroundImage: `linear-gradient(90deg, rgba(4,15,15,.94), rgba(4,15,15,.64) 47%, rgba(4,15,15,.03)), url(${cover})` }}>
+          <div className="survivor-start-copy"><p className="survivor-eyebrow"><span /> SIGNAL LOST · SECTOR 07</p><h2>ONE RANGER.<br />NO BACKUP.</h2><p>The forest has changed. Hold your ground,<br className="survivor-desktop-break" /> outlast the swarm, and make every second count.</p><button type="button" className="survivor-primary" disabled={!booted} onClick={() => playCommand('start')}><Play size={16} />{booted ? 'Play Last Survivor' : 'Preparing the forest…'}<ChevronRight size={17} /></button><div className="survivor-start-controls"><span><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> Move</span><span><Crosshair size={13} /> Aim & fire automatically</span><span><kbd>ESC</kbd> Pause · Touch controls below</span></div></div><span className="survivor-cover-note">SURVIVE AS LONG AS YOU CAN</span>
+        </div>}
+        {(paused || gameover || error) && <div className="survivor-overlay"><div className="survivor-overlay-card"><div className="survivor-overlay-icon">{gameover ? <Skull size={29} /> : <Shield size={29} />}</div><p className="survivor-eyebrow">{error ? 'SIGNAL INTERRUPTED' : gameover ? 'END OF TRANSMISSION' : 'TAKE A BREATH'}</p><h2>{error ? 'Unable to enter.' : gameover ? 'You held the line.' : 'The forest can wait.'}</h2><p>{error || (gameover ? 'Every run leaves a mark. Find your next opening.' : 'Your run is paused. Ready when you are.')}</p>{gameover && <><div className="survivor-results"><div><span>SCORE</span><strong>{formatScore(state.score)}</strong></div><div><span>KILLS</span><strong>{state.kills}</strong></div><div><span>SURVIVED</span><strong>{formatTime(state.elapsed)}</strong></div></div><p className="survivor-run-best"><Trophy size={13} /> BEST SCORE {formatScore(save.bestScore)} <span>·</span> LONGEST {formatTime(save.longestSurvival)}</p></>}{!error && <button type="button" className="survivor-primary" onClick={() => playCommand(gameover ? 'restart' : 'resume')}>{gameover ? <RotateCcw size={17} /> : <Play size={17} />}{gameover ? 'Play again' : 'Resume run'}<ChevronRight size={17} /></button>}<Link to="/games" className="survivor-return">Return to games <ArrowRight size={13} /></Link></div></div>}
+      </div>
+      <div className="survivor-control-deck"><div className="survivor-control-guide"><span className="survivor-eyebrow">STAY MOBILE. STAY ALIVE.</span><p><kbd>W A S D</kbd> or arrow keys to move</p><p><kbd>ESC</kbd> pause <span>·</span> <kbd>R</kbd> restart after a run</p><small><Crosshair size={12} /> Your weapon handles the aiming.</small></div><DirectionPad key={state.phase} active={playing} onMove={(x, y) => command('move', { x, y })} /><button className="survivor-touch-pause" type="button" disabled={!playing && !paused} onClick={() => playCommand(paused ? 'resume' : 'pause')}>{paused ? <Play size={19} /> : <Pause size={19} />}<span>{paused ? 'RESUME' : 'PAUSE'}</span></button></div>
+    </section>
+    <div className="survivor-field-notes"><div><i className="survivor-enemy-dot crawler" /><span>CRAWLER</span><small>Relentless pursuit</small></div><div><i className="survivor-enemy-dot runner" /><span>RUNNER</span><small>Fast & fragile</small></div><div><i className="survivor-enemy-dot brute" /><span>BRUTE</span><small>Heavy & resilient</small></div><div className="survivor-medkit-note"><Heart size={13} /><span>MEDKITS</span><small>Recover up to 25 HP</small></div></div>
+    <footer className="survivor-footer"><span>PLA ORI GAMING <i>/</i> LAST SURVIVOR</span><p role="status">{notice || 'Your best runs are saved on this device.'}</p><Link to="/games">EXPLORE GAMES <ArrowRight size={12} /></Link></footer>
+  </main>
 }

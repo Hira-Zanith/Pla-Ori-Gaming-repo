@@ -149,3 +149,23 @@ test('destroying during a pending unlock cannot resurrect audio or create anothe
     assert.equal(stats.starts, 0)
   })
 })
+
+test('a browser-closed audio context can be replaced without stale cue cooldowns', async () => {
+  const { AudioContext, stats } = fakeAudio()
+  await withWindow({ AudioContext }, async () => {
+    const audio = createSurvivorAudio()
+    await audio.unlock()
+    stats.context.currentTime = 90
+    audio.play('shot')
+    assert.equal(stats.starts, 2)
+    await stats.context.close()
+    await audio.unlock()
+    assert.equal(stats.contexts, 2)
+    assert.equal(stats.live, 0)
+    audio.play('shot')
+    assert.equal(stats.starts, 4)
+    audio.destroy()
+    assert.equal(stats.closes, 2)
+    assert.equal(stats.live, 0)
+  })
+})

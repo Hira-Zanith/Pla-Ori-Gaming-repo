@@ -41,6 +41,11 @@ export function createSurvivorAudio() {
         if (!context || context.state === 'closed') {
           const AudioContextClass = typeof window === 'undefined' ? null : (window.AudioContext || window.webkitAudioContext)
           if (!AudioContextClass || destroyed) return
+          // A replacement context starts its clock at zero. Old cue timestamps
+          // must not silence the new graph after a browser closes the old one.
+          clearVoices()
+          playedAt.clear()
+          try { master?.disconnect() } catch { /* Previous graph closed. */ }
           const nextContext = new AudioContextClass()
           try {
             const nextMaster = nextContext.createGain()

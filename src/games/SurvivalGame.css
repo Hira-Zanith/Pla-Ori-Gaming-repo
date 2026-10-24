@@ -1,0 +1,219 @@
+.survivor-page {
+  --sv-mint: #a9d5b6;
+  --sv-gold: #d8ba83;
+  --sv-muted: #82938a;
+  --sv-line: rgba(176, 204, 182, .14);
+  width: 100%; min-height: 100svh;
+  background: radial-gradient(ellipse at 70% 0%, #163127 0%, transparent 48%), #080f10;
+  color: #e7eddf; padding: 0 clamp(14px, 4vw, 48px);
+  font-family: 'DM Sans', Arial, sans-serif; text-align: left; color-scheme: dark;
+}
+.survivor-page * { box-sizing: border-box; }
+.survivor-page button, .survivor-page a { transition: background .18s, color .18s, border-color .18s; }
+.survivor-page button { font: inherit; cursor: pointer; }
+.survivor-page button:disabled { cursor: default; opacity: .38; }
+.survivor-page button:focus-visible, .survivor-page a:focus-visible { outline: 2px solid var(--sv-gold); outline-offset: 4px; }
+.survivor-page svg { flex-shrink: 0; }
+.survivor-page h1, .survivor-page h2 { color: #eceddb; margin: 0; font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif; font-weight: 700; }
+.survivor-page p { margin: 0; }
+.survivor-page kbd { font: 9px/1.4 ui-monospace, monospace; border: 1px solid var(--sv-line); padding: 3px 5px; border-radius: 3px; color: #c4cfc1; white-space: nowrap; }
+.survivor-nav { max-width: 1200px; margin: auto; height: 74px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--sv-line); }
+.survivor-nav > a { display: flex; align-items: center; gap: 9px; font-size: 9px; font-weight: 600; letter-spacing: 1.5px; color: #96a69b; }
+.survivor-nav .survivor-brand { font-size: 14px; letter-spacing: 2.3px; color: #e7e5cd; gap: 10px; }
+.survivor-brand svg { color: var(--sv-gold); }
+.survivor-brand span { font-weight: 400; color: var(--sv-muted); font-size: 8px; letter-spacing: 2px; }
+.survivor-nav-label { font: 9px ui-monospace, monospace; color: #64776c; letter-spacing: 1.8px; }
+.survivor-heading { max-width: 1200px; margin: 32px auto 24px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.survivor-eyebrow { font: 8px/1.6 ui-monospace, monospace; letter-spacing: 2px; color: #a1b1a2; }
+.survivor-heading h1 { font-size: clamp(35px, 4.5vw, 58px); line-height: 1.05; letter-spacing: -1px; margin-top: 8px; }
+.survivor-heading h1 span { color: var(--sv-mint); }
+.survivor-heading h1 i { font: 10px Arial; vertical-align: top; margin: 7px; color: #788d7b; }
+.survivor-personal-best { display: flex; align-items: center; gap: 19px; padding-bottom: 3px; }
+.survivor-personal-best > svg { color: #bea574; }
+.survivor-personal-best > div { display: grid; gap: 5px; }
+.survivor-personal-best span { font: 7px ui-monospace, monospace; letter-spacing: 1.3px; color: var(--sv-muted); }
+.survivor-personal-best strong { font: 20px ui-monospace, monospace; font-variant-numeric: tabular-nums; letter-spacing: 1px; color: #d7dfce; }
+.survivor-frame { position: relative; max-width: 1200px; margin: auto; border: 1px solid #34453a; border-radius: 8px; background: #0d1b19; overflow: hidden; box-shadow: 0 22px 75px #0006; }
+.survivor-hud { position: relative; z-index: 5; display: flex; align-items: center; gap: clamp(16px, 3.5vw, 43px); min-height: 73px; padding: 13px 23px; background: #0b1918; border-bottom: 1px solid var(--sv-line); }
+.survivor-health { width: 180px; flex-shrink: 1; margin-right: auto; }
+.survivor-health > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 8px; }
+.survivor-health span { display: flex; gap: 6px; align-items: center; font: 8px ui-monospace, monospace; color: #a6b7a7; letter-spacing: 1.2px; }
+.survivor-health strong { font: 13px ui-monospace, monospace; color: #d2e5cd; }
+.survivor-health small { font-size: 9px; color: #627c6c; }
+.survivor-health-track { height: 5px; background: #314039; overflow: hidden; border-radius: 1px; }
+.survivor-health-track i { display: block; height: 100%; background: linear-gradient(90deg, #5f9a78, #c1d9a1); transition: width .15s; }
+.survivor-health.is-low .survivor-health-track i { background: #de8370; }
+.survivor-clock, .survivor-stat { display: grid; gap: 5px; }
+.survivor-clock > span, .survivor-stat > span { font: 7px ui-monospace, monospace; color: var(--sv-muted); letter-spacing: 1.5px; }
+.survivor-clock strong { font: 27px/1 ui-monospace, monospace; color: #e8e6c9; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+.survivor-stat strong { font: 19px/1 ui-monospace, monospace; letter-spacing: 1px; color: #c3d3bd; }
+.survivor-tools { display: flex; align-items: center; gap: 5px; }
+.survivor-tools button { border: 1px solid var(--sv-line); border-radius: 4px; background: #172822; color: #a6b9a8; display: grid; place-items: center; width: 35px; height: 35px; padding: 0; }
+.survivor-tools button:hover { background: #2a3e30; color: #f1ead2; }
+.survivor-tools .survivor-pause { margin-left: 4px; border-color: #52654d; color: #d4ddc4; }
+.survivor-viewport { height: clamp(360px, 55vw, 560px); position: relative; isolation: isolate; overflow: hidden; min-width: 0; background: #10211e; }
+.survivor-canvas { position: absolute; inset: 0; outline: none; touch-action: none; overflow: hidden; }
+.survivor-canvas canvas { display: block; max-width: 100%; }
+.survivor-field-label { position: absolute; z-index: 2; pointer-events: none; left: 18px; top: 16px; display: flex; gap: 8px; align-items: center; font: 8px ui-monospace, monospace; letter-spacing: 1.5px; color: #c4d1b8; text-shadow: 0 1px 5px #000; background: #0b2116ad; padding: 7px 9px; border: 1px solid #a6c2a021; border-radius: 3px; }
+.survivor-field-label > span { width: 5px; height: 5px; background: #c4ce96; border-radius: 50%; }
+.survivor-field-label i { color: #78866e; font-style: normal; }
+.survivor-field-status { position: absolute; bottom: 13px; left: 18px; right: 18px; display: flex; align-items: center; gap: 6px; pointer-events: none; font: 7px ui-monospace, monospace; letter-spacing: 1px; color: #b9d2b6; text-shadow: 0 1px 4px #000; }
+.survivor-field-status > span { margin-left: auto; display: flex; align-items: center; gap: 6px; color: #d0e5b8; }
+.survivor-taking-hit .survivor-health { color: #f0a18c; }
+.survivor-start { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; background-size: cover; background-position: center 55%; padding: clamp(25px, 5vw, 65px); }
+.survivor-start-copy { max-width: 460px; }
+.survivor-start-copy > .survivor-eyebrow { color: #d9c18f; display: flex; align-items: center; gap: 8px; font-size: 8px; letter-spacing: 2px; }
+.survivor-start-copy > .survivor-eyebrow > span { width: 5px; height: 5px; border-radius: 50%; background: #d2b985; box-shadow: 0 0 12px #e7c68e; }
+.survivor-start h2 { font-size: clamp(45px, 5.7vw, 72px); line-height: .98; letter-spacing: -1px; margin: 21px 0; white-space: nowrap; }
+.survivor-start-copy > p:not(.survivor-eyebrow) { font-size: 12px; line-height: 1.8; color: #a9b9aa; }
+.survivor-primary { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: 13px 22px; background: #d8c28e; border: 1px solid #e4cea1; border-radius: 3px; color: #16291f; font-size: 12px !important; font-weight: 700 !important; box-shadow: 0 5px 24px #c3b07615; }
+.survivor-primary svg:last-child { margin-left: 20px; }
+.survivor-primary:hover { background: #eddbad; }
+.survivor-start .survivor-primary { margin: 25px 0 19px; }
+.survivor-start-controls { display: grid; gap: 9px; color: #9eaf9c; font-size: 9px; }
+.survivor-start-controls > span { display: flex; align-items: center; gap: 7px; }
+.survivor-cover-note { position: absolute; right: 20px; bottom: 20px; writing-mode: vertical-rl; font: 7px ui-monospace, monospace; letter-spacing: 3px; color: #9fae8a; }
+.survivor-overlay { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; background: #061210db; backdrop-filter: blur(5px); padding: 20px; overflow-y: auto; }
+.survivor-overlay-card { width: min(100%, 440px); text-align: center; margin: auto; }
+.survivor-overlay-icon { display: grid; place-items: center; margin: 0 auto 18px; color: #cbb37f; border: 1px solid #b6b27a4a; border-radius: 50%; width: 62px; height: 62px; background: #677a5010; }
+.survivor-overlay-card > .survivor-eyebrow { color: #c2b38a; }
+.survivor-overlay h2 { font-size: clamp(31px, 4.3vw, 47px); line-height: 1.1; margin: 13px 0; }
+.survivor-overlay-card > p:not(.survivor-eyebrow) { font-size: 11px; line-height: 1.8; color: #97aa98; }
+.survivor-overlay .survivor-primary { margin-top: 23px; }
+.survivor-return { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 10px; color: #8b9b8b; margin: 17px auto 0; }
+.survivor-results { display: grid; grid-template-columns: 1fr 1fr 1fr; margin: 25px 0 11px; border-block: 1px solid var(--sv-line); padding: 18px 0; }
+.survivor-results > div { display: grid; gap: 8px; border-right: 1px solid var(--sv-line); }
+.survivor-results > div:last-child { border: 0; }
+.survivor-results span { font: 8px ui-monospace, monospace; color: var(--sv-muted); letter-spacing: 1.8px; }
+.survivor-results strong { font: 24px ui-monospace, monospace; letter-spacing: 1px; color: #e7e0bc; }
+.survivor-overlay-card > .survivor-run-best { display: flex; justify-content: center; align-items: center; gap: 7px; font-size: 8px !important; letter-spacing: .4px; color: #b4ad86 !important; }
+.survivor-run-best > span { color: #5d735b; }
+.survivor-control-deck { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 24px; border-top: 1px solid var(--sv-line); background: linear-gradient(110deg, #10211d, #0b1717); }
+.survivor-control-guide > .survivor-eyebrow { color: #b5bd9f; font-size: 7px; letter-spacing: 1.4px; }
+.survivor-control-guide p { font-size: 9px; color: #829d88; line-height: 2.4; }
+.survivor-control-guide p > span { margin: 0 6px; }
+.survivor-control-guide small { font-size: 9px; color: #b3c4a6; display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+.survivor-direction-pad { position: relative; display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 38px); gap: 3px; touch-action: none; user-select: none; -webkit-user-select: none; margin-left: auto; }
+.survivor-direction-pad button { display: grid; place-items: center; border: 1px solid #425747; background: #20392c; color: #b9cdb6; border-radius: 5px; padding: 0; touch-action: none; min-height: 0; }
+.survivor-direction-pad button:hover, .survivor-direction-pad .is-held { background: #4b6950; color: #f1edcd; border-color: #a4c28d; }
+.survivor-pad-up { grid-column: 2; grid-row: 1; }
+.survivor-pad-left { grid-column: 1; grid-row: 2; }
+.survivor-pad-right { grid-column: 3; grid-row: 2; }
+.survivor-pad-down { grid-column: 2; grid-row: 3; }
+.survivor-pad-center { grid-column: 2; grid-row: 2; align-self: center; justify-self: center; color: #5b765c; }
+.survivor-touch-pause { display: none; background: #25392d; border: 1px solid #4d6046; color: #bdcbb0; border-radius: 50%; width: 64px; height: 64px; padding: 10px; align-items: center; justify-content: center; flex-direction: column; gap: 4px; touch-action: manipulation; }
+.survivor-touch-pause span { font: 7px ui-monospace, monospace; letter-spacing: 1px; }
+.survivor-field-notes { max-width: 1200px; margin: 24px auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.survivor-field-notes > div { display: flex; align-items: center; gap: 8px; }
+.survivor-enemy-dot { height: 9px; width: 9px; border-radius: 50%; box-shadow: 0 0 12px currentColor; opacity: .8; }
+.survivor-enemy-dot.crawler { background: #f07876; color: #f0787622; }
+.survivor-enemy-dot.runner { background: #e9b86a; color: #e9b86a22; transform: rotate(45deg); border-radius: 1px; }
+.survivor-enemy-dot.brute { background: #b495dc; color: #b495dc22; border-radius: 2px; width: 11px; height: 11px; }
+.survivor-field-notes span { font: 7px ui-monospace, monospace; letter-spacing: 1px; color: #afb8a4; }
+.survivor-field-notes small { font-size: 8px; color: #617d6b; }
+.survivor-medkit-note svg { color: #a4c892; }
+.survivor-footer { max-width: 1200px; margin: 0 auto; padding: 23px 0 28px; border-top: 1px solid var(--sv-line); display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+.survivor-footer > span, .survivor-footer > a { font: 7px ui-monospace, monospace; color: #6a8270; letter-spacing: 1.2px; }
+.survivor-footer > span > i { font-style: normal; margin: 0 6px; }
+.survivor-footer > p { font-size: 8px; color: #8b9c87; line-height: 1.5; }
+.survivor-footer > a { display: flex; align-items: center; gap: 6px; }
+.survivor-frame:fullscreen { width: 100%; max-width: none; height: 100dvh; border: 0; border-radius: 0; display: flex; flex-direction: column; }
+.survivor-frame:fullscreen .survivor-viewport { height: auto; min-height: 0; flex: 1; }
+.survivor-frame:fullscreen .survivor-hud, .survivor-frame:fullscreen .survivor-control-deck { flex-shrink: 0; }
+@media (max-width: 900px) {
+  .survivor-hud { gap: 23px; padding-inline: 16px; }
+  .survivor-health { width: 145px; }
+  .survivor-personal-best { gap: 13px; }
+  .survivor-personal-best > div:last-child, .survivor-field-notes small, .survivor-footer > span, .survivor-brand span { display: none; }
+}
+@media (max-width: 650px) {
+  .survivor-nav { height: 58px; }
+  .survivor-nav-label { display: none; }
+  .survivor-nav .survivor-brand { font-size: 12px; }
+  .survivor-heading { margin: 24px auto 18px; }
+  .survivor-heading h1 { font-size: 38px; }
+  .survivor-personal-best { gap: 9px; }
+  .survivor-personal-best strong { font-size: 17px; }
+  .survivor-personal-best span { font-size: 6px; }
+  .survivor-personal-best > svg { width: 13px; }
+  .survivor-hud { min-height: 90px; padding: 12px 14px; display: grid; grid-template-columns: minmax(80px, 1fr) 70px 38px auto; gap: 10px 15px; }
+  .survivor-health { width: 100%; margin: 0; }
+  .survivor-clock strong { font-size: 23px; }
+  .survivor-clock > span, .survivor-stat > span { font-size: 6px; letter-spacing: 1px; }
+  .survivor-score { grid-column: 1; grid-row: 2; display: flex; align-items: center; gap: 7px; }
+  .survivor-score strong { font-size: 11px; }
+  .survivor-tools { grid-column: 4; grid-row: 1 / 3; flex-direction: column; gap: 5px; }
+  .survivor-tools button { width: 30px; height: 30px; }
+  .survivor-tools .survivor-pause { display: none; }
+  .survivor-tools button > svg { width: 14px; }
+  .survivor-viewport { height: clamp(230px, calc(100svh - 270px), 430px); }
+  .survivor-phase-ready .survivor-viewport { min-height: 414px; }
+  .survivor-start { padding: 27px 25px; background-position: 60% center; }
+  .survivor-start h2 { font-size: clamp(40px, 9.5vw, 55px); margin: 20px 0; }
+  .survivor-start-copy > p:not(.survivor-eyebrow) { font-size: 11px; max-width: 260px; }
+  .survivor-start .survivor-primary { margin-top: 22px; }
+  .survivor-cover-note { display: none; }
+  .survivor-control-deck { padding: 13px 18px; gap: 15px; min-height: 157px; }
+  .survivor-control-guide { flex: 1; min-width: 0; }
+  .survivor-control-guide > .survivor-eyebrow { font-size: 6px; letter-spacing: 1px; max-width: 100px; display: block; }
+  .survivor-control-guide > p { display: none; }
+  .survivor-control-guide small { max-width: 95px; font-size: 9px; line-height: 1.6; align-items: flex-start; margin-top: 10px; }
+  .survivor-control-guide small > svg { display: none; }
+  .survivor-direction-pad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); margin: 0; }
+  .survivor-touch-pause { display: flex; flex-shrink: 0; width: 56px; height: 56px; }
+  .survivor-field-notes { flex-wrap: wrap; justify-content: flex-start; gap: 13px 18px; margin-block: 19px; }
+  .survivor-field-notes span { font-size: 7px; }
+  .survivor-overlay { padding: 19px; }
+  .survivor-overlay-icon { width: 48px; height: 48px; margin-bottom: 15px; }
+  .survivor-results { margin-top: 20px; padding-block: 14px; }
+  .survivor-results strong { font-size: 20px; }
+  .survivor-run-best { flex-wrap: wrap; }
+  .survivor-footer { gap: 12px; padding-block: 20px; }
+  .survivor-footer > a { font-size: 6px; }
+  .survivor-footer > p { font-size: 7px; }
+}
+@media (max-width: 370px) {
+  .survivor-heading h1 { font-size: 32px; }
+  .survivor-heading .survivor-eyebrow { font-size: 6px; }
+  .survivor-personal-best > svg { display: none; }
+  .survivor-hud { gap: 8px; }
+  .survivor-health > div:first-child { gap: 4px; }
+  .survivor-health span { font-size: 0; gap: 0; letter-spacing: 0; }
+  .survivor-health strong { font-size: 11px; white-space: nowrap; }
+  .survivor-health small { font-size: 8px; }
+  .survivor-viewport { height: clamp(230px, calc(100svh - 290px), 414px); }
+  .survivor-start { padding: 23px 20px; }
+  .survivor-start h2 { font-size: 40px; }
+  .survivor-control-deck { padding-inline: 10px; gap: 8px; }
+  .survivor-direction-pad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); }
+  .survivor-touch-pause { width: 48px; height: 48px; }
+  .survivor-control-guide small, .survivor-start-controls, .survivor-start-controls kbd { font-size: 8px; }
+  .survivor-primary { padding-inline: 16px; }
+}
+@media (pointer: coarse) {
+  .survivor-touch-pause { display: flex; }
+  .survivor-direction-pad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .survivor-frame:fullscreen .survivor-hud { display: flex; min-height: 51px; padding: 7px 16px; gap: 24px; }
+  .survivor-frame:fullscreen .survivor-health { width: 120px; margin-right: auto; }
+  .survivor-frame:fullscreen .survivor-clock strong { font-size: 20px; }
+  .survivor-frame:fullscreen .survivor-score { display: grid; }
+  .survivor-frame:fullscreen .survivor-tools { flex-direction: row; }
+  .survivor-frame:fullscreen .survivor-tools .survivor-pause { display: grid; }
+  .survivor-frame:fullscreen .survivor-control-deck { position: absolute; bottom: 10px; left: 12px; right: 12px; z-index: 3; background: none; border: 0; padding: 0; min-height: 0; pointer-events: none; }
+  .survivor-frame:fullscreen .survivor-control-guide { display: none; }
+  .survivor-frame:fullscreen .survivor-direction-pad { margin-left: 0; margin-right: auto; pointer-events: auto; opacity: .8; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); }
+  .survivor-frame:fullscreen .survivor-touch-pause { pointer-events: auto; opacity: .8; }
+  .survivor-frame:fullscreen .survivor-start, .survivor-frame:fullscreen .survivor-overlay { z-index: 4; }
+  .survivor-frame:fullscreen .survivor-start { padding: 16px 30px; }
+  .survivor-frame:fullscreen .survivor-start h2 { font-size: 40px; margin: 10px 0; }
+  .survivor-frame:fullscreen .survivor-start-controls, .survivor-frame:fullscreen .survivor-overlay-icon { display: none; }
+  .survivor-frame:fullscreen .survivor-start .survivor-primary { margin: 12px 0; }
+  .survivor-frame:fullscreen .survivor-overlay h2 { font-size: 30px; }
+  .survivor-frame:fullscreen .survivor-results { margin: 12px 0; padding: 10px 0; }
+  .survivor-frame:fullscreen .survivor-overlay .survivor-primary { margin-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .survivor-page * { transition: none !important; scroll-behavior: auto !important; }
+}

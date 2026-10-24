@@ -117,6 +117,17 @@ test('real automatic shots reduce enemy HP, kill exactly once and add score', ()
   assert.equal(run.events.filter((event) => event.cue === 'kill').length, 1)
 })
 
+test('auto fire can hit an enemy inside the muzzle instead of locking onto an unhittable target', () => {
+  for (const offset of [0, 3, 10]) {
+    const run = arena()
+    enemy(run, 'runner', { x: run.player.x + offset })
+    stepRun(run, 1)
+    assert.equal(run.enemies.length, 0)
+    assert.equal(run.kills, 1)
+    assert.equal(run.bullets.length, 0)
+  }
+})
+
 test('fast bullets hit the first intersected enemy even when array order is reversed', () => {
   const run = arena()
   run.nextShotAt = Infinity
@@ -174,6 +185,7 @@ test('health pickups heal to the cap, stay available at full HP, and expire safe
   assert.equal(run.player.hp, 100)
   assert.equal(run.pickups.length, 0)
   assert.equal(run.events.filter((event) => event.cue === 'pickup').length, 1)
+  assert.equal(run.events.find((event) => event.kind === 'pickup').amount, 10)
   pickup(run, { expiresAt: run.time + 10 })
   stepRun(run, 20)
   assert.equal(run.pickups.length, 0)
@@ -299,4 +311,58 @@ test('invalid or suspended-frame deltas cannot corrupt state or fast-forward a r
   stepRun(run, 100000, { x: 1, y: 0 })
   assert.ok(Math.abs(run.time - 100) < 0.0001)
   assert.ok(run.player.x - before.player.x < 22)
+})
+
+test('a real unattended run fires, heals, escalates through all enemy types and ends only once', () => {
+  const run = createRun({ seed: 1 })
+  startRun(run)
+  const kinds = new Set()
+  let damageEvents = 0
+  let healing = 0
+  let endings = 0
+  for (let frame = 0; frame < 10800 && run.phase === 'playing'; frame++) {
+    stepRun(run, 1000 / 60)
+    for (const candidate of run.enemies) kinds.add(candidate.kind)
+    for (const event of run.events.splice(0)) {
+      if (event.target === 'player') damageEvents++
+      if (event.kind === 'pickup') healing += event.amount
+      if (event.cue === 'gameover') endings++
+    }
+  }
+  assert.equal(run.phase, 'gameover')
+  assert.equal(run.player.hp, 0)
+  assert.ok(run.time > 30000 && run.time < 180000)
+  assert.ok(run.kills > 30 && run.score > 1000)
+  assert.deepEqual([...kinds].sort(), ['brute', 'crawler', 'runner'])
+  assert.ok(damageEvents > 1 && healing > 0)
+  assert.equal(endings, 1)
+  const final = snapshotRun(run)
+  advance(run, 1000, { x: 1, y: 1 })
+  assert.deepEqual(snapshotRun(run), final)
+})
+
+test('real movement can survive two minutes of normal encounters without granting health or removing enemies', () => {
+  const run = createRun({ seed: 1 })
+  startRun(run)
+  const origin = { ...run.player }
+  let travelled = 0
+  for (let frame = 0; frame < 7200 && run.phase === 'playing'; frame++) {
+    const time = run.time / 1000
+    const x = 900 + 430 * Math.cos(time / 3) - run.player.x
+    const y = 700 + 330 * Math.sin(time / 3) - run.player.y
+    const length = Math.max(1, Math.hypot(x, y))
+    const previous = { ...run.player }
+    stepRun(run, 1000 / 60, { x: x / length, y: y / length })
+    travelled += Math.hypot(run.player.x - previous.x, run.player.y - previous.y)
+    run.events.length = 0
+    assert.ok(run.enemies.length <= LIMITS.enemies)
+    assert.ok(run.bullets.length <= LIMITS.bullets)
+    assert.ok(run.pickups.length <= LIMITS.pickups)
+    assert.ok(run.player.hp <= 100)
+  }
+  assert.equal(run.phase, 'playing')
+  assert.ok(run.time >= 119999)
+  assert.ok(run.kills > 100 && run.score > 2000)
+  assert.ok(travelled > 15000)
+  assert.ok(Math.hypot(run.player.x - origin.x, run.player.y - origin.y) > 100)
 })

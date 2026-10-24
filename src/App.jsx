@@ -9,6 +9,7 @@ const SurvivalGame = lazy(() => import('./games/SurvivalGame'))
 const CambodiaGame = lazy(() => import('./games/CambodiaGame'))
 const MonsoonPost = lazy(() => import('./games/MonsoonPost'))
 const Emberwake = lazy(() => import('./games/Emberwake'))
+const KhmerVillage = lazy(() => import('./games/KhmerVillage'))
 
 export default function App() {
   return (
@@ -19,6 +20,14 @@ export default function App() {
         <Route path="/games/:id" element={<GameDetails />} />
         
         {/* GAMES */}
+        <Route
+          path="/play/khmer-village"
+          element={
+            <Suspense fallback={<main lang="km" role="status" style={{ padding: '48px', color: '#f5f2ff' }}>កំពុងរៀបចំភូមិ…</main>}>
+              <KhmerVillage />
+            </Suspense>
+          }
+        />
         <Route
           path="/play/last-survivor"
           element={
