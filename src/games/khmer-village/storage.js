@@ -1,5 +1,7 @@
 import { normalizeProgress } from './progress.js'
 
+// Keep the original key: normalizeProgress upgrades payload v1 to v2 in memory.
+// The next normal save persists v2; reading alone never rewrites a user's save.
 export const KEY = 'pla-ori:khmer-village:v1'
 
 function resolveStorage(storage) {

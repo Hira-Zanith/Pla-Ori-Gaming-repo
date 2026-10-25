@@ -9,7 +9,8 @@ export const VILLAGE_PAUSE = 'village:pause'
 const C = { grass: 0x94ab70, grassLight: 0xafbc7e, leaf: 0x456d4e, leafLight: 0x6e9557, sand: 0xddc798, sandLight: 0xe8d6aa, wood: 0x835a3e, woodLight: 0xb17c50, roof: 0xb96c49, roofLight: 0xd68c58, cream: 0xffefcb, gold: 0xe4b65c, ink: 0x284e45 }
 const poly = (g, points) => g.fillPoints(points.map(([x, y]) => ({ x, y })), true)
 const freshPress = (key) => Phaser.Input.Keyboard.JustDown(key) && !key.originalEvent?.repeat
-const LABELS = { elder: 'ELDER', seller: 'TEXTILES', organizer: 'COMMUNITY', child: 'FOLK GAME', krama: 'KRAMA', sampot: 'SAMPOT', flowers: 'FLOWERS', basket: 'BASKET', cloth: 'CLOTH', home: 'HOME', rice: 'RICE FIELD', pond: 'POND', pagoda: 'COURTYARD' }
+const LABELS = { elder: 'ELDER', seller: 'TEXTILES', organizer: 'COMMUNITY', child: 'FOLK GAME', krama: 'KRAMA', sampot: 'SAMPOT', flowers: 'FLOWERS', basket: 'BASKET', cloth: 'CLOTH', home: 'HOME', rice: 'RICE FIELD', pond: 'POND', pagoda: 'COURTYARD', farmer: 'RICE GROWER', 'paddy-display': 'PADDY', 'rice-display': 'MILLED RICE', weaver: 'WEAVER', 'loom-display': 'LOOM MODEL', cook: 'BANANA ANSOM', potter: 'POTTER', 'pot-display': 'COOKING POT', 'jar-display': 'WATER JAR', 'craft-showcase': 'VILLAGE MAKERS' }
+const CLOTH_COLORS = { gold: 0xd1a34c, indigo: 0x5c7196, coral: 0xbe725c }
 
 export default class VillageScene extends Phaser.Scene {
   constructor() { super('KhmerVillageScene') }
@@ -19,7 +20,8 @@ export default class VillageScene extends Phaser.Scene {
     this.velocity = { x: 0, y: 0 }
     this.virtualInput = { x: 0, y: 0 }
     this.blocked = true
-    this.progress = { completed: [], items: [], delivered: false, targetId: 'elder' }
+    this.progress = { completed: [], items: [], delivered: false, collection: {}, targetId: 'elder' }
+    this.exhibitionSignature = ''
     this.nextPublish = 0
     this.lastSignature = ''
     this.walkTime = 0
@@ -154,6 +156,10 @@ export default class VillageScene extends Phaser.Scene {
       ['seller', 0xa85d69, 0x594e68, 0x33352f, 0xc9936a],
       ['organizer', 0x3c8071, 0x6e6552, 0x35392d, 0xb77b53],
       ['child', 0xe9b45d, 0x62727e, 0x35362d, 0xc88b60],
+      ['farmer', 0x8b9255, 0x666a50, 0x3f3c2f, 0xba8055],
+      ['weaver', 0x5d7995, 0x4f5c73, 0x33352f, 0xc28b64],
+      ['cook', 0xb87050, 0x75806b, 0x39342d, 0xbd845b],
+      ['potter', 0xc1996a, 0x5d6e6b, 0x453b30, 0xb98057],
     ]
     for (const [id, shirt, trousers, hair, skin] of characters) for (let frame = 0; frame < 3; frame++) {
       this.texture(`village-${id}-${frame}`, 64, 88, (g) => {
@@ -164,7 +170,7 @@ export default class VillageScene extends Phaser.Scene {
         g.fillStyle(skin).fillRoundedRect(9, 39 - stride, 10, 23, 5).fillRoundedRect(45, 39 + stride, 10, 23, 5)
         g.fillStyle(skin).fillCircle(32, 24, 17).fillRect(26, 32, 12, 9)
         g.fillStyle(hair).fillEllipse(32, 13, 34, 19).fillEllipse(18, 24, 7, 16).fillEllipse(46, 24, 7, 16)
-        if (id === 'seller') g.fillCircle(43, 7, 7)
+        if (['seller', 'weaver', 'cook'].includes(id)) g.fillCircle(43, 7, 7)
         g.fillStyle(0x3b392f).fillCircle(25, 26, 1.6).fillCircle(39, 26, 1.6)
         g.lineStyle(1.5, 0x835c43).lineBetween(29, 32, 35, 32)
         if (id === 'player' || id === 'elder') {
@@ -173,6 +179,23 @@ export default class VillageScene extends Phaser.Scene {
         }
         if (id === 'seller') { g.fillStyle(C.gold).fillRect(17, 58, 31, 3); g.fillStyle(0xbd8395).fillRect(20, 65, 25, 8) }
         if (id === 'elder') g.lineStyle(3, 0x8b6a43).lineBetween(53, 58, 53, 83)
+        if (id === 'farmer') {
+          g.fillStyle(0xd9bd7f); poly(g, [[6, 14], [32, 0], [58, 14]])
+          g.fillStyle(0xa78853).fillEllipse(32, 15, 57, 6)
+          g.lineStyle(1, 0xf0d9a0).lineBetween(31, 3, 15, 13).lineBetween(33, 3, 49, 13)
+        }
+        if (id === 'weaver') {
+          g.fillStyle(0xe5c99b).fillRect(18, 38, 28, 6).fillRect(20, 38, 7, 21)
+          g.lineStyle(1, 0x6e8b9c).lineBetween(18, 41, 46, 41).lineBetween(23, 39, 23, 58)
+        }
+        if (id === 'cook') {
+          g.fillStyle(0xe7dcc0).fillRect(21, 43, 22, 20).fillRect(27, 35, 10, 9)
+          g.lineStyle(2, 0x9a9d79).lineBetween(23, 54, 41, 54)
+        }
+        if (id === 'potter') {
+          g.fillStyle(0x91644c).fillRect(20, 44, 24, 20).fillRect(27, 35, 10, 11)
+          g.fillStyle(0xd6b490).fillCircle(28, 51, 3).fillCircle(38, 59, 2)
+        }
       })
     }
     this.texture('village-basket', 62, 58, (g) => {
@@ -217,6 +240,83 @@ export default class VillageScene extends Phaser.Scene {
       g.lineStyle(1.5, C.gold).strokeCircle(19, 19, 17)
       g.fillStyle(C.gold); poly(g, [[28, 19], [12, 10], [16, 19], [12, 28]])
     })
+    this.createCraftTextures()
+  }
+
+  createCraftTextures() {
+    this.texture('village-paddy-display', 92, 74, (g) => {
+      g.fillStyle(0x6a7751, 0.18).fillEllipse(46, 65, 80, 15)
+      g.fillStyle(0xaa8150).fillEllipse(46, 55, 71, 25)
+      g.lineStyle(3, 0xe0bc79).strokeEllipse(46, 49, 70, 22)
+      for (let i = 0; i < 9; i++) {
+        const x = 22 + i * 5
+        g.lineStyle(2, 0xa7954c).lineBetween(45, 54, x, 17 + i % 3 * 4)
+        g.fillStyle(i % 2 ? 0xe5c16d : 0xcba754).fillEllipse(x, 17 + i % 3 * 4, 7, 14)
+      }
+      g.fillStyle(0xb4794c).fillRect(35, 46, 20, 5)
+    })
+    this.texture('village-rice-display', 82, 63, (g) => {
+      g.fillStyle(0x526d4e, 0.17).fillEllipse(41, 54, 76, 14)
+      g.fillStyle(0xb67f54).fillEllipse(41, 40, 68, 32)
+      g.fillStyle(0xe3c89b).fillEllipse(41, 31, 68, 23)
+      g.fillStyle(0xf2e8c7).fillEllipse(41, 28, 53, 15)
+      for (let i = 0; i < 16; i++) {
+        g.fillStyle(i % 2 ? 0xffffff : 0xdcd1ad).fillEllipse(20 + i * 13 % 43, 24 + i * 7 % 10, 6, 3)
+      }
+    })
+    this.texture('village-loom-display', 156, 145, (g) => {
+      // A small display model, not a complete instructional loom diagram.
+      g.fillStyle(0x37573d, 0.16).fillEllipse(78, 133, 141, 17)
+      g.fillStyle(0x956c46).fillRect(20, 18, 10, 117).fillRect(124, 18, 10, 117)
+      g.fillStyle(0xb68b58).fillRect(16, 18, 122, 10).fillRect(16, 110, 122, 9)
+      g.lineStyle(1, 0xe8d5a7)
+      for (let x = 37; x < 123; x += 5) g.lineBetween(x, 29, x, 111)
+      g.fillStyle(0x5d7995).fillRect(35, 70, 85, 40)
+      g.lineStyle(3, 0xb8c9c1)
+      for (let x = 41; x < 120; x += 13) g.lineBetween(x, 71, x, 109)
+      for (let y = 76; y < 110; y += 10) g.lineBetween(36, y, 119, y)
+      g.fillStyle(0xb48959); poly(g, [[45, 52], [78, 45], [110, 52], [78, 58]])
+      g.fillStyle(0xe4bb71).fillEllipse(78, 52, 32, 6)
+    })
+    for (const shape of ['pot', 'jar']) {
+      this.texture(`village-${shape}-display`, 88, 88, (g) => {
+        g.fillStyle(0x3f5b3c, 0.17).fillEllipse(44, 79, 78, 16)
+        this.drawClayObject(g, 44, 76, shape, 'lines', 1)
+      })
+    }
+    this.texture('village-ansom-tray', 110, 72, (g) => {
+      g.fillStyle(0x546a45, 0.16).fillEllipse(55, 62, 105, 16)
+      g.fillStyle(0xb68f57).fillEllipse(55, 46, 101, 40)
+      g.lineStyle(3, 0xd5b777).strokeEllipse(55, 43, 98, 33)
+      for (let i = 0; i < 3; i++) {
+        const x = 19 + i * 25
+        g.fillStyle(i % 2 ? 0x607b47 : 0x789354).fillRoundedRect(x, 21, 22, 42, 8)
+        g.lineStyle(2, 0xc6bd83).lineBetween(x + 1, 34, x + 21, 34).lineBetween(x + 1, 50, x + 21, 50)
+      }
+    })
+  }
+
+  drawClayObject(g, x, y, shape, pattern, scale = 1) {
+    const sx = value => x + value * scale
+    const sy = value => y + value * scale
+    g.fillStyle(0xb77753)
+    if (shape === 'pot') {
+      g.fillRoundedRect(sx(-31), sy(-43), 62 * scale, 43 * scale, 18 * scale)
+      g.lineStyle(5 * scale, 0x946248).strokeEllipse(sx(-30), sy(-31), 17 * scale, 18 * scale).strokeEllipse(sx(30), sy(-31), 17 * scale, 18 * scale)
+      g.fillStyle(0xd19a6a).fillEllipse(x, sy(-43), 66 * scale, 13 * scale)
+      g.fillStyle(0x8c5b42).fillEllipse(x, sy(-47), 13 * scale, 7 * scale)
+    } else {
+      g.fillEllipse(x, sy(-29), 56 * scale, 58 * scale).fillRect(sx(-13), sy(-65), 26 * scale, 27 * scale)
+      g.fillStyle(0xd09b6d).fillEllipse(x, sy(-65), 31 * scale, 10 * scale)
+      g.fillStyle(0x805742).fillEllipse(x, sy(-66), 21 * scale, 5 * scale)
+    }
+    g.lineStyle(2 * scale, 0xe5bc8b)
+    if (pattern === 'triangles') {
+      for (let i = -18; i <= 12; i += 12) g.beginPath().moveTo(sx(i), sy(-21)).lineTo(sx(i + 6), sy(-31)).lineTo(sx(i + 12), sy(-21)).strokePath()
+    } else if (pattern === 'dots') {
+      g.fillStyle(0xe5bc8b)
+      for (let i = -18; i <= 18; i += 9) g.fillCircle(sx(i), sy(-27), 2.4 * scale)
+    } else g.lineBetween(sx(-21), sy(-30), sx(21), sy(-30)).lineBetween(sx(-22), sy(-23), sx(22), sy(-23))
   }
 
   path(g, points, width = 90) {
@@ -237,6 +337,14 @@ export default class VillageScene extends Phaser.Scene {
     this.path(g, [[1100, 1000], [1090, 880]], 72)
     this.path(g, [[1260, 1010], [1340, 880]], 65)
     this.path(g, [[650, 600], [430, 410]], 58)
+    this.path(g, [[430, 410], [280, 415]], 52)
+    this.path(g, [[280, 415], [390, 490], [355, 620], [470, 750]], 48)
+    this.path(g, [[955, 560], [920, 360], [945, 225]], 55)
+    this.path(g, [[955, 560], [1200, 650]], 55)
+    this.path(g, [[630, 1010], [700, 875], [825, 990]], 56)
+    this.path(g, [[825, 990], [950, 1120], [1100, 1210]], 53)
+    this.path(g, [[1100, 1210], [1220, 1060]], 53)
+    this.path(g, [[1100, 1210], [1100, 1290]], 53)
     g.fillStyle(0xb0b879).fillRoundedRect(95, 115, 700, 236, 26)
     g.fillStyle(0x778d58).fillRoundedRect(113, 128, 664, 201, 14)
     for (let row = 0; row < 8; row++) for (let column = 0; column < 28; column++) {
@@ -294,8 +402,11 @@ export default class VillageScene extends Phaser.Scene {
     }
     PALMS.forEach(({ x, y, scale }) => this.add.image(x, y + 10, 'village-palm').setOrigin(0.5, 1).setScale(scale).setDepth(y))
     this.drawGarden(g)
+    this.createWorkspaces(g)
     this.celebration = this.add.graphics().setDepth(1300).setVisible(false)
     this.drawCelebration()
+    this.exhibition = this.add.graphics().setDepth(1220)
+    this.drawExhibition()
     for (const entry of INTERACTIONS) {
       if (entry.kind === 'npc') {
         this.add.ellipse(entry.x, entry.y + 2, 34, 12, 0x37573d, 0.22).setDepth(entry.y - 1)
@@ -309,6 +420,65 @@ export default class VillageScene extends Phaser.Scene {
       const marker = this.add.image(entry.x, entry.y - offset, entry.kind === 'npc' ? 'village-talk' : 'village-inspect').setDepth(3000)
       const label = this.add.text(entry.x, entry.y + 18, LABELS[entry.id], { fontFamily: 'Arial, sans-serif', fontSize: '10px', fontStyle: 'bold', color: '#304e3f', backgroundColor: '#f1dfb1', padding: { x: 5, y: 3 } }).setOrigin(0.5).setDepth(2999)
       this.markers.set(entry.id, { marker, label, entry, offset })
+    }
+  }
+
+  createWorkspaces(g) {
+    // Flat work mats preserve every old walkable save position. No new solid wall
+    // or building is introduced across an existing route.
+    const workMat = (x, y, width, height) => {
+      g.fillStyle(0xc4b27b).fillRoundedRect(x - width / 2, y - height / 2, width, height, 16)
+      g.lineStyle(2, 0xe4d4a1).strokeRoundedRect(x - width / 2 + 5, y - height / 2 + 5, width - 10, height - 10, 13)
+      g.lineStyle(1, 0xae9964, 0.45)
+      for (let row = y - height / 2 + 13; row < y + height / 2 - 7; row += 9) g.lineBetween(x - width / 2 + 9, row, x + width / 2 - 9, row)
+    }
+    workMat(390, 490, 105, 68)
+    workMat(355, 620, 105, 68)
+    workMat(945, 225, 180, 95)
+    workMat(1253, 603, 155, 83)
+    workMat(630, 1010, 110, 75)
+    workMat(825, 990, 110, 75)
+    for (const id of ['paddy-display', 'rice-display', 'loom-display', 'pot-display', 'jar-display']) {
+      const entry = INTERACTIONS.find(item => item.id === id)
+      this.add.image(entry.x, entry.y + 2, `village-${id}`).setOrigin(0.5, 1).setDepth(entry.y - 2)
+    }
+    this.add.image(1253, 609, 'village-ansom-tray').setOrigin(0.5, 1).setDepth(603)
+    // Clay lumps, a plain shaping board and thread spools are original props.
+    g.fillStyle(0x976b4d).fillEllipse(748, 849, 36, 20)
+    g.fillStyle(0xcda77a).fillEllipse(748, 844, 37, 12)
+    g.fillStyle(0xb98561).fillEllipse(747, 842, 21, 15)
+    for (const [x, color] of [[884, 0x5c7196], [906, 0xd1a34c], [928, 0xbe725c]]) {
+      g.fillStyle(0xa78156).fillEllipse(x, 306, 16, 7).fillEllipse(x, 320, 16, 7)
+      g.fillStyle(color).fillRect(x - 6, 306, 12, 14)
+    }
+    g.fillStyle(0xc0a773).fillRoundedRect(986, 1148, 230, 96, 13)
+    g.lineStyle(2, 0xe2cf98).strokeRoundedRect(993, 1155, 216, 82, 10)
+  }
+
+  drawExhibition() {
+    const collection = this.progress.collection || {}
+    const sharedFood = this.progress.completed.includes('ansom')
+    const signature = JSON.stringify([collection.weaving, collection.pottery, sharedFood])
+    if (signature === this.exhibitionSignature) return
+    this.exhibitionSignature = signature
+    const g = this.exhibition.clear()
+    // These samples belong to the fictional player; the geometric marks are not
+    // named historical motifs or reproductions of religious objects.
+    if (collection.weaving) {
+      g.fillStyle(CLOTH_COLORS[collection.weaving.palette] || CLOTH_COLORS.gold).fillRoundedRect(1003, 1162, 83, 60, 4)
+      g.lineStyle(3, 0xf3e4bb)
+      for (let x = 1011; x < 1085; x += 14) g.lineBetween(x, 1163, x, 1221)
+      for (let y = 1172; y < 1222; y += 12) g.lineBetween(1005, y, 1084, y)
+      g.lineStyle(1, 0xf5e4b7)
+      for (let x = 1009; x < 1085; x += 7) g.lineBetween(x, 1222, x, 1228)
+    }
+    if (collection.pottery) this.drawClayObject(g, 1157, 1219, collection.pottery.shape, collection.pottery.pattern, 0.86)
+    if (sharedFood) {
+      g.fillStyle(0xd4b47e).fillEllipse(1105, 1190, 43, 24)
+      for (let i = 0; i < 3; i++) {
+        g.fillStyle(i % 2 ? 0x698246 : 0x7b9350).fillRoundedRect(1088 + i * 11, 1174, 10, 25, 4)
+        g.lineStyle(1, 0xe5cf91).lineBetween(1089 + i * 11, 1182, 1097 + i * 11, 1182).lineBetween(1089 + i * 11, 1191, 1097 + i * 11, 1191)
+      }
     }
   }
 
@@ -375,9 +545,10 @@ export default class VillageScene extends Phaser.Scene {
       this.cameras.main.centerOn(this.position.x, this.position.y)
       this.publish(true)
     } else if (command.type === 'progress') {
-      this.progress = { completed: Array.isArray(command.completed) ? command.completed : [], items: Array.isArray(command.items) ? command.items : [], delivered: command.delivered === true, targetId: command.targetId || null }
+      this.progress = { completed: Array.isArray(command.completed) ? command.completed : [], items: Array.isArray(command.items) ? command.items : [], delivered: command.delivered === true, collection: command.collection && typeof command.collection === 'object' ? command.collection : {}, targetId: command.targetId || null }
       for (const [id, image] of this.itemImages) image.setVisible(!this.progress.items.includes(id) && !this.progress.delivered)
       this.celebration.setVisible(this.progress.delivered || this.progress.completed.includes('preparation') || this.progress.completed.includes('scarf'))
+      this.drawExhibition()
       this.publish(true)
     } else if (command.type === 'interact') this.interact()
   }

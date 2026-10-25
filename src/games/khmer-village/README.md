@@ -123,6 +123,33 @@ React បង្កើត Phaser ក្រោយ animation frame ដើម្ប�
 
 ## ការផ្ទៀងផ្ទាត់ និងកម្រិត
 
-ត្រូវពិនិត្យ build/lint, quest/storage/map tests និង browser walkthrough ក្រោយកែ logic។
-Viewport emulation មិនជំនួសការសាកល្បងលើទូរសព្ទពិតទេ។
+បានពិនិត្យថ្ងៃទី ២៥ តុលា ២០២៦៖
+
+- `npm run lint` និង `npm run build` បានជោគជ័យ។
+- `node --test src/games/khmer-village/*.test.mjs`: 23 tests បានជោគជ័យ។
+  ពិនិត្យលំដាប់បេសកកម្ម ការពាររង្វាន់ស្ទួន save ខូច/មិនអាចប្រើបាន ការរក្សា mute
+  reset តែ key របស់ហ្គេមនេះ collision និងផ្លូវទៅដល់ interaction ទាំង 13 កន្លែង។
+- Browser walkthrough ចាប់ពី 0/4 រហូតដល់ ending 4/4 បានជោគជ័យ៖
+  សំពះ → តាំងក្រមា/សំពត់ និងសំណួរ → ប្រមូល/ប្រគល់វត្ថុទាំងបី → កន្សែង 3 ជុំ។
+  បានសាកចម្លើយខុស និងសាកឡើងវិញ, WASD/ព្រួញ, keyboard 1–6 និងការជ្រើសតាមប៊ូតុង។
+- Reload រក្សា 4/4, journal, ទីតាំង និង mute។ Pause/resume និងការចុច Escape ជាប់
+  ដំណើរការ។ Reset មានការបញ្ជាក់ និងការបោះបង់; បញ្ជាក់ reset ត្រឡប់ទៅ 0/4។
+- បានពិនិត្យ viewport 1280×900, 390×844, 320×740 និង 844×390។
+  ប៊ូតុងចលនាដែលចុចជាប់ធ្វើឱ្យតួអង្គដើរ ដោយ scroll position មិនផ្លាស់ប្តូរ។
+  ទម្រង់ផ្ដេកដាក់ប៊ូតុងជាប់ផែនទី; សន្ទនាវែងអាចរមូរក្នុង modal។
+- ចេញទៅ `/games` មាន canvas 0; ត្រឡប់តាមកាត និង Play មាន canvas 1។
+  មិនមាន console error ក្នុង walkthrough។ `/play/last-survivor` នៅបើកបាន។
+- ការសាកល្បងថ្មី/reset ប្រើ origin បណ្ដោះអាសន្ន `http://127.0.0.1:5174`
+  ដើម្បីមិនប៉ះពាល់ save ដែលមានស្រាប់នៅ port 5173។ Port ឬ hostname ខុសគ្នាមាន save ផ្សេងគ្នា។
+
+Build នៅមាន warning ដែលមានស្រាប់៖ Google Fonts `@import` នៅ `src/index.css:54`
+មិននៅមុន CSS ផ្សេងទៀត និង shared Phaser chunk ធំជាង 500 kB។
+មិនមានការកែ dependency ឬបន្ថែម font ពី network សម្រាប់ហ្គេមនេះ។
+
+មិនទាន់បានសាកល្បង multi-touch លើទូរសព្ទពិត ឬវាស់ performance លើឧបករណ៍ខ្សោយទេ។
+Viewport និង pointer testing មិនជំនួសការសាកល្បងលើ Android/iOS ពិតទេ។
+Auto-pause ពេល tab បាត់ visibility បានអនុវត្តក្នុងកូដ ប៉ុន្តែមិនបានបង្ខំ visibility change
+ក្នុង browser automation នេះ ដូច្នេះត្រូវសាកដោយប្ដូរ tab ពេលលេង និងពេលនៅជុំកន្សែងទី 2។
+សំឡេងមាន unit tests និងការរក្សា mute ត្រូវបានសាកក្នុង browser; គុណភាពសំឡេងត្រូវស្ដាប់លើឧបករណ៍ពិត។
 រយៈពេល ១០–១៥ នាទី និងការយល់របស់អ្នកចាប់ផ្ដើមត្រូវការសាកល្បងជាមួយអ្នកលេងពិត។
+ក្រោយកែ logic សូមរត់ build/lint/tests និងដើរតាមបេសកកម្មម្តងទៀត។

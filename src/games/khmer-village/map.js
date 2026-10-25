@@ -6,17 +6,27 @@ export const INTERACTION_RANGE = 92
 export const INTERACTIONS = Object.freeze([
   { id: 'home', name: 'ផ្ទះរបស់អ្នក', x: 280, y: 1020, kind: 'place' },
   { id: 'elder', name: 'លោកតា សុខ', x: 500, y: 950, kind: 'npc' },
-  { id: 'seller', name: 'អ្នកមីង ចន្ទា', x: 650, y: 575, kind: 'npc' },
+  { id: 'seller', name: 'អ្នកស្រី មាលា', x: 650, y: 575, kind: 'npc' },
   { id: 'krama', name: 'ក្រមា', x: 530, y: 535, kind: 'display' },
   { id: 'sampot', name: 'សំពត់', x: 790, y: 535, kind: 'display' },
-  { id: 'organizer', name: 'បង សុភា', x: 1080, y: 890, kind: 'npc' },
-  { id: 'child', name: 'មិត្ត ដារ៉ា', x: 1220, y: 1060, kind: 'npc' },
+  { id: 'organizer', name: 'បង ចន្ទ', x: 1080, y: 890, kind: 'npc' },
+  { id: 'child', name: 'ដារ៉ា', x: 1220, y: 1060, kind: 'npc' },
   { id: 'flowers', name: 'ផ្កាតុបតែង', x: 1300, y: 1150, kind: 'item' },
   { id: 'basket', name: 'កន្ត្រក', x: 430, y: 730, kind: 'item' },
   { id: 'cloth', name: 'ក្រណាត់តុបតែង', x: 850, y: 480, kind: 'item' },
   { id: 'rice', name: 'វាលស្រែ', x: 430, y: 400, kind: 'place' },
   { id: 'pond', name: 'មាត់ស្រះ', x: 1350, y: 850, kind: 'place' },
   { id: 'pagoda', name: 'ទីធ្លាមុខវត្ត', x: 1450, y: 480, kind: 'place' },
+  { id: 'farmer', name: 'អ្នកមីង សុភា', x: 280, y: 415, kind: 'npc' },
+  { id: 'paddy-display', name: 'តាំងបង្ហាញស្រូវ', x: 390, y: 490, kind: 'display' },
+  { id: 'rice-display', name: 'តាំងបង្ហាញអង្ករ', x: 355, y: 620, kind: 'display' },
+  { id: 'weaver', name: 'អ្នកស្រី ស្រីមុំ', x: 920, y: 360, kind: 'npc' },
+  { id: 'loom-display', name: 'តាំងបង្ហាញគំរូកីតម្បាញ', x: 945, y: 225, kind: 'display' },
+  { id: 'cook', name: 'អ្នកមីង ចំប៉ី', x: 1200, y: 650, kind: 'npc' },
+  { id: 'potter', name: 'លោកពូ វណ្ណា', x: 700, y: 875, kind: 'npc' },
+  { id: 'pot-display', name: 'តាំងបង្ហាញឆ្នាំង', x: 630, y: 1010, kind: 'display' },
+  { id: 'jar-display', name: 'តាំងបង្ហាញក្អម', x: 825, y: 990, kind: 'display' },
+  { id: 'craft-showcase', name: 'ស្នាដៃសហគមន៍', x: 1100, y: 1290, kind: 'place' },
 ])
 export const PALMS = Object.freeze([
   { x: 130, y: 520, scale: 1 }, { x: 215, y: 650, scale: 0.8 },
@@ -76,8 +86,11 @@ export function findNearby(position, hiddenItems = []) {
 export function zoneAt({ x, y }) {
   if (x > 1240 && y < 560) return 'ទីធ្លាមុខវត្ត'
   if (x > 1290 && y < 950) return 'មាត់ស្រះ'
+  if (x > 850 && x < 1160 && y < 480) return 'ជ្រុងតម្បាញជិតផ្សារ'
+  if (x > 560 && x < 880 && y > 800 && y < 1080) return 'ជ្រុងសិប្បកម្មដីឥដ្ឋ'
+  if (x > 1100 && x < 1360 && y > 540 && y < 720) return 'កន្លែងរៀបចំនំ'
   if (x > 920 && y > 670) return 'ទីធ្លាសហគមន៍'
-  if (y < 420 && x < 1000) return 'ផ្លូវក្បែរវាលស្រែ'
+  if ((y < 420 && x < 1000) || (x < 420 && y < 670)) return 'ផ្លូវក្បែរវាលស្រែ'
   if (x > 420 && x < 950 && y < 680) return 'ផ្សារភូមិ'
   if (x < 560 && y > 770) return 'ផ្ទះ និងសួនច្បារ'
   return 'ផ្លូវក្នុងភូមិ'

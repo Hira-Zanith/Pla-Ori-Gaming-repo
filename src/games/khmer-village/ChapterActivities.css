@@ -1,0 +1,41 @@
+.village-chapter-activity { text-align: left; }
+.village-chapter-activity .village-activity-example { background: #edf0dd; border: 1px solid #cdd5b9; border-radius: 8px; padding: 15px 18px; margin: 5px 0 20px; }
+.village-chapter-activity .village-activity-example p { font-size: 13px; margin-bottom: 9px; }
+.village-activity-example ol { margin: 0 0 12px; padding-left: 25px; font-size: 13px; line-height: 2.1; }
+.village-chapter-activity .village-activity-progress { color: #315848; font-size: 13px; font-weight: 700; margin: 12px 0; }
+.village-step-trail { display: grid; gap: 7px; padding: 0; list-style: none; margin: 12px 0 18px; }
+.village-step-trail li { display: flex; gap: 12px; align-items: center; min-height: 35px; font-size: 13px; color: #6b715b; border-bottom: 1px solid #dddcca; }
+.village-step-trail li span { display: grid; place-items: center; border: 1px solid #b7c4a4; width: 27px; height: 27px; flex-shrink: 0; border-radius: 50%; font: 12px monospace; }
+.village-step-trail li.is-done { color: #2f573f; }
+.village-step-trail li.is-done span { background: #d8e3bd; }
+.village-activity-choices, .village-palette-options { display: flex; flex-wrap: wrap; gap: 9px; margin: 12px 0 18px; }
+.village-page .village-activity-choices button, .village-page .village-palette-options button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #a8b79a; border-radius: 6px; min-height: 48px; padding: 10px 13px; background: #edf0dd; font-size: 13px; line-height: 2; text-align: left; }
+.village-page .village-activity-choices button:hover:not(:disabled), .village-page .village-palette-options button:hover { background: #dfe6c9; }
+.village-page .village-activity-choices button:disabled { opacity: .65; }
+.village-page .village-palette-options button[aria-pressed=true] { border: 2px solid #315848; background: #e3e9cf; }
+.village-palette-options button > span { width: 17px; height: 17px; border-radius: 50%; border: 1px solid #6d7258; flex-shrink: 0; }
+.village-activity-field { border: 0; padding: 0; margin: 12px 0 18px; min-width: 0; }
+.village-activity-field legend { font-size: 14px; padding: 0; color: #315848; }
+.village-pattern-example { display: flex; justify-content: center; gap: 14px; margin: 12px 0; }
+.village-pattern-example span { display: grid; place-items: center; width: 48px; height: 48px; font: 32px sans-serif; color: #35543f; background: #dce4bf; border: 1px solid #a7b28f; }
+.village-symbol { font: 27px sans-serif; }
+.village-weave-preview { --thread: #c39a47; width: min(330px, 100%); margin: 15px auto; border: 8px solid #806347; padding: 9px; background: #e6d7ac; }
+.village-weave-preview.palette-indigo { --thread: #596582; }
+.village-weave-preview.palette-coral { --thread: #bc735d; }
+.village-weave-preview > div { display: grid; grid-template-columns: repeat(6, 1fr); }
+.village-weave-preview span { display: grid; place-items: center; aspect-ratio: 1; background: var(--thread); color: #fffce9; font: 23px sans-serif; border: 1px solid #f5ebcf66; }
+.village-weave-preview .is-light { background: #f3e6c8; color: #315848; }
+.village-food-art { width: 76px; height: 57px; }
+.village-page .village-ingredient-options button { flex: 1 1 120px; flex-direction: column; text-align: center; padding-block: 12px; }
+.village-pottery-preview { display: block; width: min(240px, 100%); height: 180px; margin: 8px auto 20px; }
+.village-cake-ready { display: flex; align-items: center; gap: 15px; padding: 15px; background: #e5ebd2; border-radius: 8px; margin: 18px 0; }
+.village-cake-ready .village-food-art { flex-shrink: 0; }
+.village-chapter-activity .village-cake-ready p { font-size: 13px; margin: 0; }
+.village-activity-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; border-top: 1px solid #d5d7bf; margin-top: 20px; padding-top: 10px; }
+.village-activity-footer button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; }
+@media (max-width: 370px) {
+  .village-page .village-activity-choices button { width: 100%; }
+  .village-page .village-ingredient-options button { flex-basis: 90px; width: auto; font-size: 12px; }
+  .village-activity-example { padding-inline: 12px; }
+  .village-cake-ready { flex-direction: column; align-items: flex-start; }
+}
