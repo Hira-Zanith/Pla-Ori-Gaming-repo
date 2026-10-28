@@ -168,7 +168,7 @@
   .village-section-label > svg { display: none; }
   .village-sidebar h2 { font-size: 14px; margin: 0 0 3px; }
   .village-sidebar > p { font-size: 11px; }
-  .village-quest-list, .village-inventory, .village-journal-button, .village-sidebar-tip { display: none !important; }
+  .village-sidebar :is(.village-quest-list, .village-inventory, .village-journal-button, .village-sidebar-tip) { display: none !important; }
   .village-game { width: 100%; }
   .village-toolbar { padding-inline: 12px; height: 49px; }
   .village-toolbar > span { min-width: 0; font-size: 10px; line-height: 1.7; }
