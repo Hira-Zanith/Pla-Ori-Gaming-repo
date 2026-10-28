@@ -1,0 +1,22 @@
+.village-character-layout { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; align-items: start; }
+.village-character-card { background: #e9e9d9; border: 1px solid #cdd5bb; border-radius: 16px; padding: 14px; text-align: center; position: sticky; top: 64px; }
+.village-character-preview { width: 100%; max-height: 220px; }
+.village-character-card p { font-weight: 700; }
+.village-character-card small { display: block; line-height: 1.9; }
+.village-character-field { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
+.village-character-field legend { font-weight: 700; margin-bottom: 9px; }
+.village-character-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.village-character-options button { min-height: 48px; display: flex; gap: 8px; align-items: center; text-align: left; border: 1px solid #b8c5ad; border-radius: 8px; padding: 9px; color: #294b3e; background: #fffaf0; line-height: 1.8; font: inherit; font-size: 12px; }
+.village-character-options button[aria-pressed="true"] { border: 2px solid #416b54; background: #e1e9ce; padding: 8px; }
+.village-character-options button:disabled { opacity: .65; cursor: not-allowed; }
+.village-character-options small { display: block; font-size: 10px; }
+.village-character-options svg, .village-color-swatch { flex-shrink: 0; }
+.village-color-swatch { width: 24px; height: 24px; border-radius: 50%; border: 1px solid #294b3e55; }
+.village-character-options button:focus-visible { outline: 3px solid #b98327; outline-offset: 3px; }
+@media (max-width: 580px) {
+  .village-character-layout { grid-template-columns: 1fr; gap: 16px; }
+  .village-character-card { position: static; display: grid; grid-template-columns: 105px 1fr; align-items: center; padding: 8px; }
+  .village-character-preview { grid-row: span 2; max-height: 120px; }
+  .village-character-card p { margin: 0; }
+  .village-character-options { gap: 6px; }
+}

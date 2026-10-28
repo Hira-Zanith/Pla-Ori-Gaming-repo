@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { INTERACTIONS, INTERACTION_RANGE, OBSTACLES, PLAYER_RADIUS, SPAWN, WORLD, findNearby, isWalkable, movePosition, safePosition } from './map.js'
+import { INTERACTIONS, INTERACTION_RANGE, OBSTACLES, PLAYER_RADIUS, SPAWN, WORLD, findNearby, isWalkable, movePosition, safePosition, zoneAt } from './map.js'
 
 test('every NPC, display, preparation item and optional place is reachable from home', () => {
   const step = 20
@@ -23,7 +23,8 @@ test('every NPC, display, preparation item and optional place is reachable from 
   }
   assert.ok(queue.length > 1000, 'the walkable map must have a connected exploration area')
   for (const entry of INTERACTIONS) assert.ok(reachable.has(entry.id), `${entry.id} must be selectable from a reachable location`)
-  assert.equal(INTERACTIONS.filter(entry => entry.kind === 'npc').length, 8)
+  assert.equal(INTERACTIONS.filter(entry => entry.kind === 'npc').length, 12)
+  assert.equal(INTERACTIONS.length, 28)
   assert.equal(new Set(INTERACTIONS.map(entry => entry.id)).size, INTERACTIONS.length)
 })
 
@@ -38,6 +39,26 @@ test('chapter two workspaces preserve old routes and their own interaction targe
   // Chapter one saves around these areas must not fall inside new obstructions.
   for (const position of [{ x: 280, y: 415 }, { x: 920, y: 360 }, { x: 1200, y: 650 }, { x: 700, y: 1150 }]) {
     assert.deepEqual(safePosition(position), position)
+  }
+})
+
+test('chapter three learning stations stay on accessible dry ground without moving old boundaries', () => {
+  const stations = ['musician', 'dance-guide', 'storyteller', 'boat-guide', 'heritage-showcase']
+  assert.deepEqual(WORLD, { width: 1800, height: 1400 })
+  assert.deepEqual(SPAWN, { x: 280, y: 1050 })
+  for (const id of stations) {
+    const entry = INTERACTIONS.find(item => item.id === id)
+    assert.ok(entry, `${id} exists for chapter three dialogue and guidance`)
+    assert.ok(isWalkable(entry), `${id} is on dry accessible ground`)
+    assert.deepEqual(safePosition(entry), { x: entry.x, y: entry.y })
+    assert.equal(findNearby(entry)?.id, id)
+  }
+  // A boat learning model sits beside the pond; the player never needs to enter it.
+  const boat = INTERACTIONS.find(item => item.id === 'boat-guide')
+  assert.equal(zoneAt(boat), 'ជ្រុងសិក្សាក្រុមទូក')
+  assert.equal(isWalkable({ x: 1500, y: 700 }), false)
+  for (const position of [{ x: 600, y: 1190 }, { x: 900, y: 1350 }, { x: 1420, y: 1000 }, { x: 1700, y: 675 }]) {
+    assert.deepEqual(safePosition(position), position, 'old saves at new learning stations remain valid')
   }
 })
 

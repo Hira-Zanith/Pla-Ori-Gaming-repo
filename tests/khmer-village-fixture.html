@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Village isolated QA fixtures</title>
+<body><h1>Khmer Village — isolated local QA</h1>
+<p>Only available in Vite development on http://127.0.0.1:5176. These fictional test journeys never access another origin's saves. An existing unmarked save is protected.</p>
+<button id="fresh">New test journey</button>
+<button id="legacy">Legacy v3 — 12 quests, no new fields</button>
+<button id="almost">Test journey — final replay remaining</button>
+<button id="ending">Test journey — final quest remaining</button>
+<button id="inspect">Inspect isolated saved journey</button>
+<p id="status" role="status"></p><pre id="saved"></pre><a href="/play/khmer-village">Open game</a>
+<script type="module">
+import { createProgress, QUESTS, ITEMS, JOURNAL } from '/src/games/khmer-village/progress.js'
+import { REPLAY_GAMES } from '/src/games/khmer-village/profile.js'
+import { KEY } from '/src/games/khmer-village/storage.js'
+const marker = 'pla-ori:khmer-village:isolated-qa'
+const status = document.getElementById('status')
+const allowed = import.meta.env.DEV && location.hostname === '127.0.0.1' && location.port === '5176'
+for (const button of document.querySelectorAll('button')) button.disabled = !allowed
+function load(kind) {
+  try {
+    if (!allowed || (localStorage.getItem(KEY) && localStorage.getItem(marker) !== 'fixture')) {
+      status.textContent = 'Protected: this origin already has an unmarked save. Use a separate browser profile.'
+      return
+    }
+    const state = createProgress()
+    if (kind !== 'fresh') Object.assign(state, {
+      started: true, chapter: 3, completed: QUESTS.map(q => q.id),
+      inspected: ['krama', 'sampot', 'farmer', 'paddy-display', 'rice-display'],
+      items: ITEMS.map(item => item.id), delivered: true,
+      journal: JOURNAL.map(entry => entry.id),
+      collection: { weaving: { palette: 'indigo' }, pottery: { shape: 'jar', pattern: 'triangles' } },
+      position: { x: 280, y: 1050 }, muted: true,
+    })
+    if (kind === 'legacy') { delete state.appearance; delete state.replays }
+    if (kind === 'almost') state.replays = REPLAY_GAMES.filter(game => game.id !== 'greeting').map(game => game.id)
+    if (kind === 'ending') {
+      state.completed = state.completed.filter(id => id !== 'water-festival')
+      state.journal = state.journal.filter(id => id !== 'water-festival')
+      state.position = { x: 1700, y: 730 }
+    }
+    localStorage.setItem(marker, 'fixture')
+    localStorage.setItem(KEY, JSON.stringify(state))
+    status.textContent = `Loaded ${kind}. Quests ${state.completed.length}; journal ${state.journal.length}; replay records ${state.replays?.length ?? 'absent (legacy)'}.`
+  } catch { status.textContent = 'Storage unavailable; fixture not loaded.' }
+}
+document.getElementById('fresh').addEventListener('click', () => load('fresh'))
+document.getElementById('legacy').addEventListener('click', () => load('legacy'))
+document.getElementById('almost').addEventListener('click', () => load('almost'))
+document.getElementById('ending').addEventListener('click', () => load('ending'))
+document.getElementById('inspect').addEventListener('click', () => {
+  if (!allowed) return
+  try {
+    if (localStorage.getItem(marker) === 'fixture') document.getElementById('saved').textContent = JSON.stringify(JSON.parse(localStorage.getItem(KEY)), null, 2)
+  } catch { status.textContent = 'Could not read isolated test save.' }
+})
+</script></body></html>

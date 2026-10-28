@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { DEFAULT_APPEARANCE, getAppearancePalette } from './profile.js'
 import { WORLD, SPAWN, INTERACTIONS, PALMS, safePosition, movePosition, findNearby, zoneAt } from './map.js'
 
 export const VILLAGE_STATE = 'village:state'
@@ -9,7 +10,7 @@ export const VILLAGE_PAUSE = 'village:pause'
 const C = { grass: 0x94ab70, grassLight: 0xafbc7e, leaf: 0x456d4e, leafLight: 0x6e9557, sand: 0xddc798, sandLight: 0xe8d6aa, wood: 0x835a3e, woodLight: 0xb17c50, roof: 0xb96c49, roofLight: 0xd68c58, cream: 0xffefcb, gold: 0xe4b65c, ink: 0x284e45 }
 const poly = (g, points) => g.fillPoints(points.map(([x, y]) => ({ x, y })), true)
 const freshPress = (key) => Phaser.Input.Keyboard.JustDown(key) && !key.originalEvent?.repeat
-const LABELS = { elder: 'ELDER', seller: 'TEXTILES', organizer: 'COMMUNITY', child: 'FOLK GAME', krama: 'KRAMA', sampot: 'SAMPOT', flowers: 'FLOWERS', basket: 'BASKET', cloth: 'CLOTH', home: 'HOME', rice: 'RICE FIELD', pond: 'POND', pagoda: 'COURTYARD', farmer: 'RICE GROWER', 'paddy-display': 'PADDY', 'rice-display': 'MILLED RICE', weaver: 'WEAVER', 'loom-display': 'LOOM MODEL', cook: 'BANANA ANSOM', potter: 'POTTER', 'pot-display': 'COOKING POT', 'jar-display': 'WATER JAR', 'craft-showcase': 'VILLAGE MAKERS' }
+const LABELS = { elder: 'ELDER', seller: 'TEXTILES', organizer: 'COMMUNITY', child: 'FOLK GAME', krama: 'KRAMA', sampot: 'SAMPOT', flowers: 'FLOWERS', basket: 'BASKET', cloth: 'CLOTH', home: 'HOME', rice: 'RICE FIELD', pond: 'POND', pagoda: 'COURTYARD', farmer: 'RICE GROWER', 'paddy-display': 'PADDY', 'rice-display': 'MILLED RICE', weaver: 'WEAVER', 'loom-display': 'LOOM MODEL', cook: 'BANANA ANSOM', potter: 'POTTER', 'pot-display': 'COOKING POT', 'jar-display': 'WATER JAR', 'craft-showcase': 'VILLAGE MAKERS', musician: 'MUSIC CORNER', 'dance-guide': 'PERFORMING ARTS', storyteller: 'STORY CORNER', 'boat-guide': 'BOAT TEAM', 'heritage-showcase': 'OUR LEARNING JOURNEY' }
 const CLOTH_COLORS = { gold: 0xd1a34c, indigo: 0x5c7196, coral: 0xbe725c }
 
 export default class VillageScene extends Phaser.Scene {
@@ -22,6 +23,7 @@ export default class VillageScene extends Phaser.Scene {
     this.blocked = true
     this.progress = { completed: [], items: [], delivered: false, collection: {}, targetId: 'elder' }
     this.exhibitionSignature = ''
+    this.heritageSignature = ''
     this.nextPublish = 0
     this.lastSignature = ''
     this.walkTime = 0
@@ -30,9 +32,10 @@ export default class VillageScene extends Phaser.Scene {
     this.npcs = new Map()
     this.markers = new Map()
     this.createTextures()
+    this.updateAppearance(DEFAULT_APPEARANCE)
     this.createVillage()
     this.playerShadow = this.add.ellipse(SPAWN.x, SPAWN.y + 2, 36, 13, 0x355242, 0.25).setDepth(SPAWN.y - 1)
-    this.player = this.add.image(SPAWN.x, SPAWN.y + 6, 'village-player-0').setOrigin(0.5, 1).setDepth(SPAWN.y)
+    this.player = this.add.image(SPAWN.x, SPAWN.y + 6, `${this.playerTexturePrefix}-0`).setOrigin(0.5, 1).setDepth(SPAWN.y)
     this.nearRing = this.add.ellipse(0, 0, 74, 27).setStrokeStyle(2, C.cream, 0.9).setDepth(2).setVisible(false)
     this.targetArrow = this.add.image(0, 0, 'village-arrow').setScrollFactor(0).setDepth(5000).setVisible(false)
     this.targetDistance = this.add.text(0, 0, '', { fontFamily: 'Arial, sans-serif', fontSize: '11px', fontStyle: 'bold', color: '#fff1cf', backgroundColor: '#294e45', padding: { x: 6, y: 4 } }).setOrigin(0.5).setScrollFactor(0).setDepth(5001)
@@ -54,6 +57,34 @@ export default class VillageScene extends Phaser.Scene {
     draw(g)
     g.generateTexture(key, width, height)
     g.destroy()
+  }
+
+  updateAppearance(appearance) {
+    const palette = getAppearancePalette(appearance)
+    const signature = JSON.stringify(palette)
+    if (signature === this.appearanceSignature) return
+    const previousPrefix = this.playerTexturePrefix
+    const prefix = previousPrefix === 'village-avatar-a' ? 'village-avatar-b' : 'village-avatar-a'
+    const color = key => Number.parseInt(palette[key].slice(1), 16)
+    for (let frame = 0; frame < 3; frame++) this.texture(`${prefix}-${frame}`, 64, 88, g => {
+      const stride = frame === 1 ? 3 : frame === 2 ? -3 : 0
+      g.fillStyle(color('trousers')).fillRoundedRect(19, 55 + stride, 11, 22, 4).fillRoundedRect(35, 55 - stride, 11, 22, 4)
+      g.fillStyle(0x5d4a3a).fillRoundedRect(17, 73 + stride, 14, 7, 3).fillRoundedRect(34, 73 - stride, 14, 7, 3)
+      g.fillStyle(color('shirt')).fillRoundedRect(15, 33, 34, 31, 9)
+      g.fillStyle(color('skin')).fillRoundedRect(9, 39 - stride, 10, 23, 5).fillRoundedRect(45, 39 + stride, 10, 23, 5)
+      g.fillCircle(32, 24, 17).fillRect(26, 32, 12, 9)
+      g.fillStyle(color('hair')).fillEllipse(32, 13, 34, 19).fillEllipse(18, 24, 7, 16).fillEllipse(46, 24, 7, 16)
+      if (palette.style === 'tied-hair') g.fillCircle(43, 7, 7)
+      g.fillStyle(0x3b392f).fillCircle(25, 26, 1.6).fillCircle(39, 26, 1.6)
+      g.lineStyle(1.5, 0x835c43).lineBetween(29, 32, 35, 32)
+      g.fillStyle(color('scarf')).fillRect(17, 37, 30, 7).fillRect(36, 38, 8, 24)
+      g.lineStyle(1, 0xf3dab2, .75).lineBetween(18, 40, 47, 40).lineBetween(40, 39, 40, 61)
+    })
+    // Swap the live image before disposing the old three frames. No texture accumulation.
+    this.playerTexturePrefix = prefix
+    this.player?.setTexture(`${prefix}-0`)
+    if (previousPrefix) for (let frame = 0; frame < 3; frame++) this.textures.remove(`${previousPrefix}-${frame}`)
+    this.appearanceSignature = signature
   }
 
   createTextures() {
@@ -151,7 +182,6 @@ export default class VillageScene extends Phaser.Scene {
       for (let i = 0; i < 3; i++) { g.fillStyle(i % 2 ? 0xe7ce9a : 0xc9b17f).fillRect(152 - i * 6, 342 + i * 10, 108 + i * 12, 10) }
     })
     const characters = [
-      ['player', 0xf0dda8, 0x3c6875, 0x323a32, 0xc98b61],
       ['elder', 0xe8d5b4, 0x806b61, 0xc9c4af, 0xb78157],
       ['seller', 0xa85d69, 0x594e68, 0x33352f, 0xc9936a],
       ['organizer', 0x3c8071, 0x6e6552, 0x35392d, 0xb77b53],
@@ -160,6 +190,10 @@ export default class VillageScene extends Phaser.Scene {
       ['weaver', 0x5d7995, 0x4f5c73, 0x33352f, 0xc28b64],
       ['cook', 0xb87050, 0x75806b, 0x39342d, 0xbd845b],
       ['potter', 0xc1996a, 0x5d6e6b, 0x453b30, 0xb98057],
+      ['musician', 0x716e9c, 0x5b6175, 0x333a32, 0xbc845f],
+      ['dance-guide', 0xd39a62, 0x786080, 0x35382f, 0xc68e67],
+      ['storyteller', 0x6e8991, 0x545e6b, 0xc1bba6, 0xb77f59],
+      ['boat-guide', 0x4c918d, 0x7e785e, 0x343b33, 0xc28a61],
     ]
     for (const [id, shirt, trousers, hair, skin] of characters) for (let frame = 0; frame < 3; frame++) {
       this.texture(`village-${id}-${frame}`, 64, 88, (g) => {
@@ -170,7 +204,7 @@ export default class VillageScene extends Phaser.Scene {
         g.fillStyle(skin).fillRoundedRect(9, 39 - stride, 10, 23, 5).fillRoundedRect(45, 39 + stride, 10, 23, 5)
         g.fillStyle(skin).fillCircle(32, 24, 17).fillRect(26, 32, 12, 9)
         g.fillStyle(hair).fillEllipse(32, 13, 34, 19).fillEllipse(18, 24, 7, 16).fillEllipse(46, 24, 7, 16)
-        if (['seller', 'weaver', 'cook'].includes(id)) g.fillCircle(43, 7, 7)
+        if (['seller', 'weaver', 'cook', 'dance-guide'].includes(id)) g.fillCircle(43, 7, 7)
         g.fillStyle(0x3b392f).fillCircle(25, 26, 1.6).fillCircle(39, 26, 1.6)
         g.lineStyle(1.5, 0x835c43).lineBetween(29, 32, 35, 32)
         if (id === 'player' || id === 'elder') {
@@ -195,6 +229,20 @@ export default class VillageScene extends Phaser.Scene {
         if (id === 'potter') {
           g.fillStyle(0x91644c).fillRect(20, 44, 24, 20).fillRect(27, 35, 10, 11)
           g.fillStyle(0xd6b490).fillCircle(28, 51, 3).fillCircle(38, 59, 2)
+        }
+        // Ordinary workshop clothes distinguish the guides; these are not ritual costumes.
+        if (id === 'musician') {
+          g.fillStyle(0xe8d5aa).fillRect(20, 38, 5, 22)
+          g.lineStyle(1, 0x91849e).lineBetween(20, 43, 25, 43).lineBetween(20, 49, 25, 49)
+        }
+        if (id === 'dance-guide') g.fillStyle(0xf1d8a0).fillRect(18, 58, 28, 4)
+        if (id === 'storyteller') {
+          g.lineStyle(1.5, 0x625b45).strokeCircle(25, 26, 5).strokeCircle(39, 26, 5).lineBetween(30, 26, 34, 26)
+          g.fillStyle(0xe1c79a).fillRect(22, 49, 19, 12)
+        }
+        if (id === 'boat-guide') {
+          g.fillStyle(0xddac67).fillRect(18, 36, 8, 27).fillRect(38, 36, 8, 27)
+          g.lineStyle(2, 0x816a45).lineBetween(19, 49, 45, 49)
         }
       })
     }
@@ -345,6 +393,12 @@ export default class VillageScene extends Phaser.Scene {
     this.path(g, [[825, 990], [950, 1120], [1100, 1210]], 53)
     this.path(g, [[1100, 1210], [1220, 1060]], 53)
     this.path(g, [[1100, 1210], [1100, 1290]], 53)
+    this.path(g, [[500, 1010], [600, 1100], [600, 1190]], 50)
+    this.path(g, [[600, 1190], [825, 1190], [900, 1350]], 48)
+    this.path(g, [[900, 1350], [1100, 1290]], 48)
+    this.path(g, [[1220, 1060], [1420, 1000]], 52)
+    this.path(g, [[1340, 880], [1700, 880], [1700, 675]], 48)
+    this.path(g, [[1100, 1000], [1040, 1070]], 47)
     g.fillStyle(0xb0b879).fillRoundedRect(95, 115, 700, 236, 26)
     g.fillStyle(0x778d58).fillRoundedRect(113, 128, 664, 201, 14)
     for (let row = 0; row < 8; row++) for (let column = 0; column < 28; column++) {
@@ -403,10 +457,13 @@ export default class VillageScene extends Phaser.Scene {
     PALMS.forEach(({ x, y, scale }) => this.add.image(x, y + 10, 'village-palm').setOrigin(0.5, 1).setScale(scale).setDepth(y))
     this.drawGarden(g)
     this.createWorkspaces(g)
+    this.createHeritageWorkspaces(g)
     this.celebration = this.add.graphics().setDepth(1300).setVisible(false)
     this.drawCelebration()
     this.exhibition = this.add.graphics().setDepth(1220)
     this.drawExhibition()
+    this.heritageExhibition = this.add.graphics().setDepth(1045)
+    this.drawHeritageExhibition()
     for (const entry of INTERACTIONS) {
       if (entry.kind === 'npc') {
         this.add.ellipse(entry.x, entry.y + 2, 34, 12, 0x37573d, 0.22).setDepth(entry.y - 1)
@@ -482,6 +539,101 @@ export default class VillageScene extends Phaser.Scene {
     }
   }
 
+  createHeritageWorkspaces(g) {
+    // Learning props sit on flat mats. All old save positions and routes remain walkable.
+    const mat = (x, y, width, height, color = 0xc3b784) => {
+      g.fillStyle(color).fillRoundedRect(x - width / 2, y - height / 2, width, height, 12)
+      g.lineStyle(2, 0xe9dcaf).strokeRoundedRect(x - width / 2 + 5, y - height / 2 + 5, width - 10, height - 10, 9)
+    }
+    mat(600, 1115, 156, 87)
+    const music = this.add.graphics().setDepth(1143)
+    // Simplified wooden-bar roneat, sralai and paired chhing display models.
+    music.fillStyle(0x8f6044)
+    poly(music, [[538, 1108], [551, 1135], [631, 1135], [644, 1108], [630, 1119], [552, 1119]])
+    for (let i = 0; i < 9; i++) {
+      music.fillStyle(i % 2 ? 0xd4a66a : 0xb78851).fillRoundedRect(550 + i * 9, 1096 + Math.abs(4 - i) * 2, 7, 25 - Math.abs(4 - i) * 2, 2)
+    }
+    music.lineStyle(2, 0x6f573c).lineBetween(564, 1081, 587, 1099).lineBetween(610, 1081, 587, 1099)
+    music.fillStyle(0xd8bc80).fillCircle(564, 1081, 4).fillCircle(610, 1081, 4)
+    music.fillStyle(0x77583c).fillRect(653, 1083, 7, 36)
+    poly(music, [[651, 1115], [663, 1115], [668, 1128], [647, 1128]])
+    music.fillStyle(0xcfaf73).fillRect(654, 1078, 5, 7)
+    music.fillStyle(0x3e4833)
+    for (let i = 0; i < 4; i++) music.fillCircle(656, 1091 + i * 6, 1.5)
+    for (const [x, y] of [[642, 1141], [665, 1144]]) {
+      music.fillStyle(0xba9148).fillEllipse(x, y, 21, 10)
+      music.fillStyle(0xe6c374).fillEllipse(x, y - 2, 18, 8).fillCircle(x, y - 3, 3)
+    }
+
+    // A practice floor and ordinary audience benches, not a model of a ceremonial stage.
+    mat(900, 1276, 168, 97, 0xb7ac8c)
+    g.lineStyle(2, 0x8f7a62).strokeRect(827, 1238, 146, 73)
+    g.lineStyle(1, 0x99886c, 0.7)
+    for (let y = 1250; y < 1310; y += 14) g.lineBetween(829, y, 971, y)
+    for (const x of [858, 900, 942]) {
+      g.lineStyle(2, 0xe8d7aa).strokeCircle(x, 1275, 11)
+      g.fillStyle(0x627d78).fillEllipse(x - 4, 1275, 5, 10).fillEllipse(x + 4, 1275, 5, 10)
+    }
+    g.fillStyle(0x8c654b).fillRoundedRect(817, 1321, 43, 10, 3).fillRoundedRect(940, 1321, 43, 10, 3)
+    g.fillStyle(0x9b7751).fillRect(967, 1207, 5, 28)
+    g.fillStyle(0xe0cd9b).fillRoundedRect(947, 1194, 43, 27, 3)
+    g.lineStyle(2, 0x7b775b).lineBetween(953, 1202, 982, 1202).lineBetween(953, 1209, 978, 1209)
+
+    mat(1420, 922, 160, 92, 0xb6ab86)
+    const shadow = this.add.graphics().setDepth(957)
+    shadow.fillStyle(0x7f6047).fillRect(1348, 835, 7, 127).fillRect(1485, 835, 7, 127)
+    shadow.fillStyle(0xeee0b8).fillRoundedRect(1357, 838, 126, 99, 5)
+    shadow.lineStyle(3, 0xb9a575).strokeRoundedRect(1357, 838, 126, 99, 5)
+    // A new story's generic tree, bird and friends; no sacred leather figure is reproduced.
+    shadow.fillStyle(0x526054).fillRect(1380, 885, 6, 41).fillCircle(1384, 874, 20).fillCircle(1372, 884, 15).fillCircle(1397, 885, 15)
+    shadow.lineStyle(3, 0x526054).beginPath().moveTo(1418, 866).lineTo(1428, 873).lineTo(1438, 866).strokePath()
+    for (const x of [1421, 1450]) {
+      shadow.fillStyle(0x526054).fillCircle(x, 896, 7).fillRoundedRect(x - 6, 904, 12, 15, 4)
+      shadow.lineStyle(3, 0x526054).lineBetween(x - 3, 916, x - 6, 928).lineBetween(x + 3, 916, x + 6, 928)
+    }
+
+    // The learning boat is a small model on dry land east of the pond.
+    mat(1702, 583, 125, 78, 0xb3c0a3)
+    const boat = this.add.graphics().setDepth(617)
+    boat.fillStyle(0x6f513c)
+    poly(boat, [[1648, 578], [1660, 599], [1741, 599], [1756, 578], [1738, 588], [1667, 588]])
+    boat.fillStyle(0xba8751)
+    poly(boat, [[1654, 578], [1670, 583], [1737, 583], [1751, 578], [1738, 594], [1668, 594]])
+    for (const x of [1680, 1701, 1722]) {
+      boat.lineStyle(3, 0xe2bd7a).lineBetween(x, 579, x, 594)
+      boat.lineStyle(3, 0x8a6744).lineBetween(x - 9, 566, x + 10, 605)
+      boat.fillStyle(0xbe965e).fillEllipse(x + 10, 605, 9, 15)
+    }
+    boat.fillStyle(0x7a7153).fillRect(1646, 617, 112, 5)
+
+    mat(1040, 1024, 150, 69, 0xc6b786)
+    this.add.text(1040, 990, '9  ·  10  ·  11  ·  12', { fontFamily: 'Arial, sans-serif', fontSize: '10px', fontStyle: 'bold', color: '#3c5a48' }).setOrigin(0.5).setDepth(1046)
+  }
+
+  drawHeritageExhibition() {
+    const quests = ['instruments', 'performance', 'shadow-story', 'water-festival']
+    const completed = quests.map(id => this.progress.completed.includes(id))
+    const signature = completed.join(',')
+    if (signature === this.heritageSignature) return
+    this.heritageSignature = signature
+    const g = this.heritageExhibition.clear()
+    // Four learning cards fill as the chapter advances; they are not religious rewards.
+    completed.forEach((done, index) => {
+      const x = 982 + index * 30
+      g.fillStyle(done ? [0x777397, 0xbf8c65, 0x64868b, 0x518b79][index] : 0x9f9f7b).fillRoundedRect(x, 1004, 25, 34, 4)
+      g.lineStyle(1, 0xe9d7a5).strokeRoundedRect(x, 1004, 25, 34, 4)
+      if (done) g.lineStyle(2.5, 0xffedc5).beginPath().moveTo(x + 6, 1020).lineTo(x + 11, 1026).lineTo(x + 20, 1014).strokePath()
+    })
+    if (completed.every(Boolean)) {
+      g.lineStyle(2, 0x96744c).lineBetween(963, 970, 1117, 970)
+      for (let i = 0; i < 7; i++) {
+        const x = 969 + i * 21
+        g.fillStyle([0xd6a35f, 0x729b8d, 0xb78b92][i % 3])
+        poly(g, [[x, 970], [x + 16, 970], [x + 8, 986]])
+      }
+    }
+  }
+
   drawGarden(g) {
     // All garden decoration is flat and walkable. Solid palms are in map.js.
     for (let i = 0; i < 75; i++) {
@@ -545,10 +697,12 @@ export default class VillageScene extends Phaser.Scene {
       this.cameras.main.centerOn(this.position.x, this.position.y)
       this.publish(true)
     } else if (command.type === 'progress') {
+      this.updateAppearance(command.appearance)
       this.progress = { completed: Array.isArray(command.completed) ? command.completed : [], items: Array.isArray(command.items) ? command.items : [], delivered: command.delivered === true, collection: command.collection && typeof command.collection === 'object' ? command.collection : {}, targetId: command.targetId || null }
       for (const [id, image] of this.itemImages) image.setVisible(!this.progress.items.includes(id) && !this.progress.delivered)
       this.celebration.setVisible(this.progress.delivered || this.progress.completed.includes('preparation') || this.progress.completed.includes('scarf'))
       this.drawExhibition()
+      this.drawHeritageExhibition()
       this.publish(true)
     } else if (command.type === 'interact') this.interact()
   }
@@ -594,7 +748,7 @@ export default class VillageScene extends Phaser.Scene {
     const moving = Math.hypot(this.velocity.x, this.velocity.y) > 8
     if (moving) this.walkTime += dt
     const frame = moving && !this.reducedMotion ? 1 + Math.floor(this.walkTime * 8) % 2 : 0
-    this.player.setTexture(`village-player-${frame}`).setPosition(this.position.x, this.position.y + 6).setDepth(this.position.y)
+    this.player.setTexture(`${this.playerTexturePrefix}-${frame}`).setPosition(this.position.x, this.position.y + 6).setDepth(this.position.y)
     if (dx !== 0) this.player.setFlipX(dx < 0)
     this.playerShadow.setPosition(this.position.x, this.position.y + 2).setDepth(this.position.y - 1)
     const nearby = findNearby(this.position, this.hiddenItems())

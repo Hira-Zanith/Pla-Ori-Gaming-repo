@@ -1,0 +1,6 @@
+@PlaOriGaming.Api_HostAddress = http://localhost:5130
+
+GET {{PlaOriGaming.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

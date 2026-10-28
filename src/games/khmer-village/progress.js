@@ -1,5 +1,7 @@
+import { DEFAULT_APPEARANCE, normalizeAppearance, REPLAY_GAMES, SHIRT_COLORS, SCARF_COLORS } from './profile.js'
 import { SPAWN, safePosition } from './map.js'
 import { validateActivityResult } from './activities.js'
+import { HERITAGE_QUESTS, validateHeritageResult } from './heritageActivities.js'
 
 export const QUESTS = [
   { id: 'greeting', title: 'សួស្តីអ្នកភូមិ', chapter: 1 },
@@ -10,12 +12,14 @@ export const QUESTS = [
   { id: 'weaving', title: 'ស្គាល់ការត្បាញក្រមា', chapter: 2 },
   { id: 'ansom', title: 'ស្គាល់នំអន្សម', chapter: 2 },
   { id: 'pottery', title: 'សិប្បកម្មដីឥដ្ឋ', chapter: 2 },
+  ...HERITAGE_QUESTS,
 ]
 
-// Only playable chapters belong in the runtime; chapter 3 remains documentation.
+// Every runtime chapter contains four playable quests.
 export const CHAPTERS = [
   { id: 1, title: 'ស្គាល់ភូមិ', questIds: QUESTS.filter(quest => quest.chapter === 1).map(quest => quest.id) },
   { id: 2, title: 'ជីវិត និងសិប្បកម្ម', questIds: QUESTS.filter(quest => quest.chapter === 2).map(quest => quest.id) },
+  { id: 3, title: 'សិល្បៈ និងបេតិកភណ្ឌ', questIds: QUESTS.filter(quest => quest.chapter === 3).map(quest => quest.id) },
 ]
 
 export const ITEMS = [
@@ -38,11 +42,16 @@ export const JOURNAL = [
   { id: 'weaving', title: 'លំនាំក្រមាគំរូ', text: 'អ្នកបានបង្កើតក្រមាគំរូដោយជ្រើសពណ៌ និងបំពេញលំនាំក្រឡា។ សកម្មភាពនេះជាការកែសម្រួលសម្រាប់សិក្សា មិនមែនជាការបង្រៀនបច្ចេកទេសត្បាញពេញលេញទេ។ លំនាំដែលអ្នកបង្កើតជាស្នាដៃក្នុងហ្គេម។' },
   { id: 'ansom', title: 'ស្គាល់អន្សមចេក', text: 'យើងបានស្គាល់គ្រឿងផ្សំ និងជំហានវេចសាមញ្ញសម្រាប់អន្សមចេកក្នុងសកម្មភាពសិក្សា។ រូបមន្ត និងរបៀបរៀបចំអាចខុសគ្នាតាមគ្រួសារ។ ហ្គេមមិនជំនួសការណែនាំចម្អិនម្ហូបពេញលេញទេ។' },
   { id: 'pottery', title: 'ស្នាដៃដីឥដ្ឋរបស់ខ្ញុំ', text: 'យើងបានសង្កេតទម្រង់ឆ្នាំង និងក្អមសម្រាប់ការប្រើប្រាស់ធម្មតា។ លំនាំធរណីមាត្រដែលអ្នកជ្រើសតុបតែងជាស្នាដៃប្រឌិតក្នុងហ្គេម មិនមែនជាលំនាំប្រពៃណីដែលមានឈ្មោះ ឬជាការចម្លងវត្ថុបុរាណទេ។' },
+  { id: 'instruments', title: 'ឧបករណ៍ភ្លេង និងរបៀបបង្កើតសំឡេង', text: 'យើងបានសង្កេតរនាតឯក ស្រឡៃ និងឈឹងតាមរូបគំរូ។ គោះ ផ្លុំ និងវាយប៉ះគ្នាជាវិធីបង្កើតសំឡេងដែលខុសគ្នា។ រូប និងសកម្មភាពក្នុងហ្គេមមិនជំនួសការស្ដាប់ឧបករណ៍ពិត ឬការហាត់ជាមួយគ្រូភ្លេងទេ។' },
+  { id: 'performance', title: 'អ្នកនៅលើឆាកធ្វើការរួមគ្នា', text: 'ក្នុងសកម្មភាពសិក្សានេះ យើងបានផ្គូផ្គងកាយវិការជាមួយអ្នករាំ ពាក្យច្រៀងជាមួយអ្នកច្រៀង និងភ្លេងអមជាមួយអ្នកភ្លេង។ នេះជាគំរូសាមញ្ញសម្រាប់សង្កេតការងាររួមគ្នា មិនមែនជាមេរៀនក្បាច់រាំ ឬជាការសម្ដែងពិធីពិតទេ។' },
+  { id: 'shadow-story', title: 'ស្រមោលអាចនាំរឿងមកដល់អ្នកមើល', text: 'យើងបានស្គាល់បរិបទស្បែកធំ និងរៀបរឿងខ្លីពីមិត្តតូច ភ្លៀង និងការជួយគ្នា។ រឿងនិងតួស្រមោលតូចៗនេះបង្កើតថ្មីសម្រាប់ហ្គេម មិនមែនជាស្បែកធំ ក្បួនសម្ដែងពិត ឬការចម្លងតួសក្ការៈទេ។' },
+  { id: 'water-festival', title: 'ទូកគំរូ និងការសហការ', text: 'ក្រោយស្គាល់បុណ្យអុំទូក យើងបាននាំទូកគំរូឆ្លងគោលដៅដោយការងាររួមគ្នា។ ល្បែងទូកនេះជាការរចនាសិក្សា មិនមែនជាច្បាប់ប្រណាំង ឬការបង្រៀនចុះទឹកពិតទេ។ យើងនៅលើដី និងចែករំលែកចំណេះដឹងជាមួយសហគមន៍។' },
 ]
 
 const textileIds = ['krama', 'sampot']
 const riceInspectionIds = ['farmer', 'paddy-display', 'rice-display']
 const chapterTwoIds = CHAPTERS[1].questIds
+const chapterThreeIds = CHAPTERS[2].questIds
 const palettes = ['gold', 'indigo', 'coral']
 const potteryShapes = ['pot', 'jar']
 const potteryPatterns = ['triangles', 'lines', 'dots']
@@ -52,13 +61,15 @@ const uniqueKnown = (value, allowed) => allowed.filter(id => value.includes(id))
 const hasAll = (values, expected) => expected.every(id => values.includes(id))
 
 export function createProgress() {
-  return { version: 2, started: false, chapter: 1, completed: [], inspected: [], items: [], delivered: false, journal: [], collection: {}, position: { ...SPAWN }, muted: false }
+  return { version: 3, started: false, chapter: 1, completed: [], inspected: [], items: [], delivered: false, journal: [], collection: {}, position: { ...SPAWN }, muted: false, appearance: { ...DEFAULT_APPEARANCE }, replays: [] }
 }
 
 export function getChapterSummary(state, chapter = state.chapter) {
   const selected = CHAPTERS.find(entry => entry.id === chapter) || CHAPTERS[0]
   const quests = QUESTS.filter(quest => quest.chapter === selected.id)
-  return { completed: quests.filter(quest => state.completed.includes(quest.id)).length, total: quests.length, quests, unlocked: selected.id === 1 || state.completed.includes('scarf') }
+  const previousChapter = CHAPTERS.find(entry => entry.id === selected.id - 1)
+  const unlocked = !previousChapter || previousChapter.questIds.every(id => state.completed.includes(id))
+  return { completed: quests.filter(quest => state.completed.includes(quest.id)).length, total: quests.length, quests, unlocked }
 }
 
 function journalFor(state, observations = state.journal) {
@@ -68,15 +79,17 @@ function journalFor(state, observations = state.journal) {
   if (state.completed.includes('textiles') && (observations.includes('newyear') || state.delivered)) unlocked.add('newyear')
   if (state.completed.includes('scarf')) unlocked.add('scarf')
   chapterTwoIds.forEach(id => { if (state.completed.includes(id)) unlocked.add(id) })
+  chapterThreeIds.forEach(id => { if (state.completed.includes(id)) unlocked.add(id) })
   return JOURNAL.filter(entry => unlocked.has(entry.id)).map(entry => entry.id)
 }
 
 /** Saves are untrusted: retain only a coherent, ordered quest prefix. */
 export function normalizeProgress(value) {
-  if (!value || typeof value !== 'object' || Array.isArray(value) || ![1, 2].includes(value.version) || typeof value.started !== 'boolean') return null
+  if (!value || typeof value !== 'object' || Array.isArray(value) || ![1, 2, 3].includes(value.version) || typeof value.started !== 'boolean') return null
   if (!['completed', 'inspected', 'items', 'journal'].every(key => Array.isArray(value[key]))) return null
   const next = createProgress()
   next.muted = value.muted === true
+  next.appearance = normalizeAppearance(value.appearance)
   if (!value.started) return next
   next.started = true
   next.position = safePosition(value.position)
@@ -92,7 +105,7 @@ export function normalizeProgress(value) {
   }
   // Migration is deliberately additive: valid version-1 journeys keep their
   // chapter-1 state, including a finished 4/4 chapter, without an automatic jump.
-  if (value.version === 2 && next.completed.includes('scarf')) {
+  if (value.version >= 2 && next.completed.includes('scarf')) {
     next.chapter = value.chapter === 2 ? 2 : 1
     if (value.inspected.includes('farmer')) next.inspected.push(...uniqueKnown(value.inspected, riceInspectionIds))
     for (const id of chapterTwoIds) {
@@ -106,9 +119,46 @@ export function normalizeProgress(value) {
       shape: potteryShapes.includes(value.collection?.pottery?.shape) ? value.collection.pottery.shape : 'pot',
       pattern: potteryPatterns.includes(value.collection?.pottery?.pattern) ? value.collection.pottery.pattern : 'triangles',
     }
+    // Version-2 journeys remain in their selected chapter. Reading never starts
+    // chapter 3 or invents progress from fields that did not exist in that schema.
+    if (value.version === 3 && next.completed.includes('pottery')) {
+      if (value.chapter === 3) next.chapter = 3
+      for (const id of chapterThreeIds) {
+        if (!value.completed.includes(id)) break
+        next.completed.push(id)
+      }
+    }
   }
   next.journal = journalFor(next, value.journal)
+  next.replays = REPLAY_GAMES.filter(game => next.completed.includes(game.questId) && Array.isArray(value.replays) && value.replays.includes(game.id)).map(game => game.id)
+  next.appearance = normalizeAppearance(value.appearance, getAchievements(next).filter(item => item.unlocked).map(item => item.id))
   return next
+}
+
+/** Eligibility is derived, including old saves. No invented timestamps or load notifications. */
+export function getAchievements(state) {
+  const completed = Array.isArray(state.completed) ? state.completed : []
+  const journal = Array.isArray(state.journal) ? state.journal : []
+  const replays = Array.isArray(state.replays) ? state.replays : []
+  const definitions = [
+    ...CHAPTERS.map(chapter => ({ id: `chapter-${chapter.id}`, title: `បញ្ចប់ជំពូកទី ${chapter.id}`, description: chapter.title, ids: chapter.questIds, values: completed })),
+    { id: 'all-quests', title: 'មិត្តរបស់ភូមិ', description: 'បញ្ចប់បេសកកម្មទាំងអស់ក្នុងដំណើរនេះ។', ids: QUESTS.map(q => q.id), values: completed },
+    { id: 'all-journal', title: 'អ្នកប្រមូលចំណេះដឹង', description: 'បើកកំណត់ត្រាទាំងអស់ រួមទាំងផ្ទះ ស្រែ មាត់ស្រះ និងទីធ្លាវត្ត។', ids: JOURNAL.map(entry => entry.id), values: journal },
+    { id: 'all-replays', title: 'រៀនម្ដងទៀត', description: 'បញ្ចប់សកម្មភាពក្នុងម៉ឺនុយ Replay ទាំងអស់យ៉ាងហោចណាស់ម្តង។', ids: REPLAY_GAMES.map(game => game.id), values: replays.filter(id => completed.includes(REPLAY_GAMES.find(game => game.id === id)?.questId)) },
+  ]
+  return definitions.map(({ ids, values, ...entry }) => {
+    const current = ids.filter(id => values.includes(id)).length
+    const shirt = SHIRT_COLORS.find(color => color.reward === entry.id)
+    const scarf = SCARF_COLORS.find(color => color.reward === entry.id)
+    return { ...entry, current, total: ids.length, unlocked: current === ids.length, rewardText: shirt ? `អាវ៖ ${shirt.label}` : `ក្រមា៖ ${scarf.label}` }
+  })
+}
+
+function validReplay(id, result) {
+  if (!result || typeof result !== 'object' || Array.isArray(result)) return false
+  if (['greeting', 'textiles'].includes(id)) return result.choice === 0
+  if (id === 'scarf') return Array.isArray(result.places) && result.places.length === 3 && [2, 5, 1].every((place, i) => result.places[i] === place)
+  return validateActivityResult(id, result) || validateHeritageResult(id, result)
 }
 
 function finishQuest(state, id) {
@@ -123,10 +173,19 @@ export function applyAction(state, action) {
   if (action.type === 'sound') {
     return typeof action.muted === 'boolean' && action.muted !== state.muted ? { ...state, muted: action.muted } : state
   }
+  if (action.type === 'appearance') {
+    const appearance = normalizeAppearance(action.appearance, getAchievements(state).filter(item => item.unlocked).map(item => item.id))
+    return Object.keys(appearance).every(key => appearance[key] === state.appearance?.[key]) ? state : { ...state, appearance }
+  }
+  if (action.type === 'replay-complete') {
+    const game = REPLAY_GAMES.find(entry => entry.id === action.id)
+    if (!state.started || !game || !state.completed.includes(game.questId) || state.replays?.includes(game.id) || !validReplay(game.id, action.result)) return state
+    return { ...state, replays: [...(state.replays || []), game.id] }
+  }
   if (action.type === 'start') return state.started ? state : { ...state, started: true }
   if (!state.started) return state
   if (action.type === 'chapter') {
-    if (![1, 2].includes(action.chapter) || action.chapter === state.chapter || !getChapterSummary(state, action.chapter).unlocked) return state
+    if (!CHAPTERS.some(chapter => chapter.id === action.chapter) || action.chapter === state.chapter || !getChapterSummary(state, action.chapter).unlocked) return state
     return { ...state, chapter: action.chapter }
   }
   if (action.type === 'position') {
@@ -174,10 +233,21 @@ export function applyAction(state, action) {
     if (action.type === 'pottery') next = { ...state, collection: { ...state.collection, pottery: { shape: action.result.shape, pattern: action.result.pattern } } }
     return finishQuest(next, action.type)
   }
+  if (chapterThreeIds.includes(action.type)) {
+    if (state.chapter !== 3 || !state.completed.includes('pottery') || state.completed.includes(action.type)) return state
+    if (chapterThreeIds.find(id => !state.completed.includes(id)) !== action.type) return state
+    if (!validateHeritageResult(action.type, action.result)) return state
+    return finishQuest(state, action.type)
+  }
   return state
 }
 
 export function getObjective(state) {
+  if (state.chapter === 3 && state.completed.includes('pottery')) {
+    const quest = HERITAGE_QUESTS.find(entry => !state.completed.includes(entry.id))
+    if (quest) return { title: quest.title, text: quest.hint, targetId: quest.targetId }
+    return { title: 'ជំពូកទី 3 បានបញ្ចប់!', text: 'អ្នកបានបញ្ចប់ដំណើរសិក្សាទាំង 12 បេសកកម្ម។ មើលមុំចំណេះដឹងរបស់ភូមិ អានសៀវភៅ ឬបន្តរុករកបាន។', targetId: 'heritage-showcase' }
+  }
   if (state.chapter === 2 && state.completed.includes('scarf')) {
     if (!state.completed.includes('rice-cycle')) {
       const missing = riceInspectionIds.find(id => !state.inspected.includes(id))
@@ -187,7 +257,7 @@ export function getObjective(state) {
     if (!state.completed.includes('weaving')) return { title: QUESTS[5].title, text: 'ជួបអ្នកតម្បាញនៅជ្រុងសិប្បកម្មជិតផ្សារ ហើយសាកបំពេញលំនាំក្រឡា។', targetId: 'weaver' }
     if (!state.completed.includes('ansom')) return { title: QUESTS[6].title, text: 'ជួបអ្នកធ្វើនំនៅកន្លែងរៀបចំម្ហូប ដើម្បីស្គាល់អន្សមចេក។', targetId: 'cook' }
     if (!state.completed.includes('pottery')) return { title: QUESTS[7].title, text: 'ទៅតូបសិប្បករដីឥដ្ឋ។ ជ្រើសទម្រង់ ផ្គូផ្គងការប្រើប្រាស់ និងតុបតែងស្នាដៃ។', targetId: 'potter' }
-    return { title: 'ជំពូកទី 2 បានបញ្ចប់!', text: 'អ្នកបានស្គាល់ជីវិត និងសិប្បកម្មក្នុងភូមិ។ មើលស្នាដៃរបស់អ្នកនៅទីជួបជុំ ឬបន្តរុករកបាន។', targetId: 'craft-showcase' }
+    return { title: 'ជំពូកទី 2 បានបញ្ចប់!', text: 'អ្នកបានស្គាល់ជីវិត និងសិប្បកម្មក្នុងភូមិ។ ជ្រើសជំពូកទី 3 ដើម្បីស្គាល់សិល្បៈ និងបេតិកភណ្ឌ ឬមើលស្នាដៃរបស់អ្នកនៅទីជួបជុំ។', targetId: 'craft-showcase' }
   }
   if (!state.completed.includes('greeting')) return { title: QUESTS[0].title, text: 'ទៅជួបលោកតា សុខ ហើយសាកជ្រើសពាក្យស្វាគមន៍ដោយការគោរព។', targetId: 'elder' }
   if (!state.completed.includes('textiles')) {

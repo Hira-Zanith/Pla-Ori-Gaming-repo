@@ -35,7 +35,7 @@ function SequenceActivity({ steps, order, selected, dispatch, title }) {
   </section>
 }
 
-export default function ChapterActivities({ kind, onComplete, onClose, onPause, Modal }) {
+export default function ChapterActivities({ kind, onComplete, onClose, onPause, replay = false, Modal }) {
   const [state, dispatch] = useReducer(activityReducer, kind, createActivity)
   const [example, setExample] = useState(true)
   const panel = useRef(null)
@@ -47,6 +47,7 @@ export default function ChapterActivities({ kind, onComplete, onClose, onPause, 
   const exit = () => { dispatch({ type: 'exit' }); onClose() }
   return <Modal title={titles[kind]} label="ជំពូកទី 2 · សកម្មភាពកែសម្រួលសម្រាប់សិក្សា" onClose={exit} onPause={onPause} wide>
     <div ref={panel} className="village-chapter-activity">
+      {replay && <p className="village-activity-note">លេងម្ដងទៀត៖ បេសកកម្ម និងស្នាដៃដើមនៅដដែល។ ចាកចេញមុនបញ្ចប់មិនកត់ត្រា Replay ទេ។</p>}
       <p className="village-activity-note">ប្រើប៊ូតុង ឬ Tab និង Enter។ មិនកំណត់ពេល ហើយអាចសាកឡើងវិញបាន។ ចាកចេញមុនបញ្ចប់មិនផ្តល់រង្វាន់ទេ។</p>
       <button className="village-text-button" aria-expanded={example} onClick={() => setExample(!example)}>{example ? 'លាក់គំរូ និងការណែនាំ' : 'មើលគំរូម្ដងទៀត'}</button>
       {example && <div className="village-activity-example">
@@ -76,7 +77,7 @@ export default function ChapterActivities({ kind, onComplete, onClose, onPause, 
         {state.use && <fieldset className="village-activity-field"><legend>តុបតែងដោយលំនាំថ្មី</legend><div className="village-palette-options village-decoration-options">{PATTERNS.map(item => <button key={item.id} aria-pressed={state.decoration === item.id} onClick={() => dispatch({ type: 'decorate', id: item.id })}>{item.label}{state.decoration === item.id && <Check size={16} />}</button>)}</div></fieldset>}
       </>}
       <p role="status" className="village-feedback">{state.feedback}</p>
-      {result && <button className="village-primary village-activity-complete" onClick={() => onComplete(kind, result)}>{kind === 'ansom' ? 'ចែកនំជាមួយអ្នកភូមិ' : kind === 'pottery' ? 'ដាក់ស្នាដៃក្នុងទីជួបជុំ' : kind === 'weaving' ? 'រក្សាក្រមាគំរូ' : 'បញ្ចប់ការស្គាល់ស្រូវ'}<ChevronRight size={17} /></button>}
+      {result && <button className="village-primary village-activity-complete" onClick={() => onComplete(kind, result)}>{replay ? 'បញ្ចប់ការលេងម្ដងទៀត' : kind === 'ansom' ? 'ចែកនំជាមួយអ្នកភូមិ' : kind === 'pottery' ? 'ដាក់ស្នាដៃក្នុងទីជួបជុំ' : kind === 'weaving' ? 'រក្សាក្រមាគំរូ' : 'បញ្ចប់ការស្គាល់ស្រូវ'}<ChevronRight size={17} /></button>}
       <div className="village-activity-footer"><button className="village-text-button" onClick={() => dispatch({ type: 'reset' })}><RotateCcw size={15} />សាកសកម្មភាពនេះឡើងវិញ</button><button className="village-text-button" onClick={exit}>ចាកចេញពីសកម្មភាព</button></div>
     </div>
   </Modal>

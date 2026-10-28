@@ -1,4 +1,5 @@
 import { ITEMS } from './progress.js'
+import { getHeritageDialogue } from './heritageDialogue.js'
 
 const conversation = (speaker, pages, activity = null, action = null) => ({ speaker, pages, activity, action })
 
@@ -12,6 +13,11 @@ function chapterTwoDialogue(state, id) {
   const name = chapterTwoNames[id]
   if (!name) return null
   const done = quest => state.completed.includes(quest)
+  const finished = { farmer: 'rice-cycle', weaver: 'weaving', cook: 'ansom', potter: 'pottery' }
+  if (done(finished[id])) {
+    const thanks = { farmer: 'អរគុណដែលបានស្គាល់ការងារពីស្រូវទៅអង្ករជាមួយមីង។', weaver: 'ក្រមាគំរូរបស់អ្នកមាននៅក្នុងបណ្ដុំស្នាដៃហើយ។', cook: 'អរគុណដែលបានចែកនំជាមួយអ្នកភូមិក្នុងរឿងនេះ។', potter: 'ស្នាដៃដីឥដ្ឋរបស់អ្នកនៅតាំងបង្ហាញរួចហើយ។' }
+    return conversation(name, [thanks[id], 'រីករាយដែលបានជួបម្ដងទៀត! បន្តរុករក អានសៀវភៅចំណេះដឹង ឬជ្រើស «លេងសកម្មភាពម្ដងទៀត» ក្នុងម៉ឺនុយផ្អាកបាន។'])
+  }
   if (!done('scarf')) return conversation(name, ['សូមស្វាគមន៍! កន្លែងនេះជាផ្នែកនៃជំពូកទី 2 «ជីវិត និងសិប្បកម្ម»។', 'បញ្ចប់ការជួបអ្នកភូមិ និងល្បែងកន្សែងក្នុងជំពូកទី 1 សិន។ យើងនឹងរង់ចាំអ្នកនៅទីនេះ។'])
   if (state.chapter !== 2) return conversation(name, ['អ្នកបានបញ្ចប់ជំពូកទី 1 រួចហើយ។ សូមជ្រើស «ជំពូកទី 2» ក្នុងបញ្ជីជំពូក ដើម្បីបន្តពី save នេះ។', 'មិនចាំបាច់លេងបេសកកម្មដើមឡើងវិញទេ។'])
   if (id === 'farmer') {
@@ -46,9 +52,15 @@ function chapterTwoDialogue(state, id) {
 }
 
 export function getDialogue(state, id) {
+  const heritage = getHeritageDialogue(state, id)
+  if (heritage) return heritage
   const chapterTwo = chapterTwoDialogue(state, id)
   if (chapterTwo) return chapterTwo
   const completed = quest => state.completed.includes(quest)
+  if (completed('scarf') && ['elder', 'seller', 'organizer', 'child'].includes(id)) {
+    const names = { elder: 'លោកតា សុខ', seller: 'អ្នកស្រី មាលា', organizer: 'បង ចន្ទ', child: 'ដារ៉ា' }
+    return conversation(names[id], ['សូមស្វាគមន៍ត្រឡប់មកវិញ! អរគុណដែលបានរៀន និងជួយរៀបចំភូមិជាមួយយើង។', 'កំណត់ត្រារបស់អ្នកនៅក្នុងសៀវភៅចំណេះដឹង។ បើចង់សាកសកម្មភាពដែលបានបញ្ចប់ សូមជ្រើស «លេងសកម្មភាពម្ដងទៀត» ក្នុងម៉ឺនុយផ្អាក។'])
+  }
   if (id === 'elder') {
     if (!completed('greeting')) return conversation('លោកតា សុខ', [
       'សួស្តីក្មួយ! តាសុខចិត្តណាស់ដែលឃើញក្មួយមកដើរលេងក្នុងភូមិ។ យើងកំពុងត្រៀមជួបជុំស្វាគមន៍ចូលឆ្នាំខ្មែរ។',

@@ -1,3 +1,4 @@
+import { DEFAULT_APPEARANCE } from './profile.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { KEY, readProgress, resetProgress, writeProgress } from './storage.js'
@@ -17,7 +18,7 @@ test('saved progress, position and mute survive a complete write/read cycle', ()
   progress = applyAction(progress, { type: 'sound', muted: true })
   assert.equal(writeProgress(progress, storage), true)
   assert.deepEqual(readProgress(storage), progress)
-  assert.equal(JSON.parse(storage.data.get(KEY)).version, 2)
+  assert.equal(JSON.parse(storage.data.get(KEY)).version, 3)
 })
 
 test('missing, corrupt, or incompatible saves do not crash Continue', () => {
@@ -84,19 +85,19 @@ test('migration preserves an authentic mid-chapter v1 save and does not rewrite 
   const raw = JSON.stringify(legacyPartial)
   const storage = memoryStorage([[KEY, raw], ['last-survivor-record', 'untouched']])
   const next = readProgress(storage)
-  assert.deepEqual(next, { ...legacyPartial, version: 2, chapter: 1, collection: {} })
+  assert.deepEqual(next, { ...legacyPartial, version: 3, chapter: 1, collection: {}, appearance: { ...DEFAULT_APPEARANCE }, replays: [] })
   assert.equal(getObjective(next).targetId, 'basket')
   assert.equal(getChapterSummary(next, 2).unlocked, false)
   assert.equal(storage.getItem(KEY), raw)
   assert.equal(writeProgress(next, storage), true)
-  assert.equal(JSON.parse(storage.getItem(KEY)).version, 2)
+  assert.equal(JSON.parse(storage.getItem(KEY)).version, 3)
   assert.equal(storage.getItem('last-survivor-record'), 'untouched')
 })
 
 test('migration keeps old 4/4 completion and allows chapter 2 without replay', () => {
   const storage = memoryStorage([[KEY, JSON.stringify(legacyFinished)]])
   const next = readProgress(storage)
-  assert.deepEqual(next, { ...legacyFinished, version: 2, chapter: 1, collection: {} })
+  assert.deepEqual(next, { ...legacyFinished, version: 3, chapter: 1, collection: {}, appearance: { ...DEFAULT_APPEARANCE }, replays: [] })
   assert.equal(getChapterSummary(next, 1).completed, 4)
   assert.equal(getChapterSummary(next, 2).unlocked, true)
   const selected = applyAction(next, { type: 'chapter', chapter: 2 })
@@ -130,4 +131,73 @@ test('all chapter 2 records and chosen collection styles survive reload', () => 
   assert.deepEqual(readProgress(storage), state)
   assert.deepEqual(readProgress(storage).collection, { weaving: { palette: 'coral' }, pottery: { shape: 'pot', pattern: 'lines' } })
   assert.equal(readProgress(storage).muted, true)
+})
+
+// Literal v2 journeys represent saves made before chapter 3 existed.
+const versionTwoMidChapter = {
+  ...legacyFinished, version: 2, chapter: 2,
+  completed: [...legacyFinished.completed, 'rice-cycle', 'weaving'],
+  inspected: [...legacyFinished.inspected, 'farmer', 'paddy-display', 'rice-display'],
+  journal: [...legacyFinished.journal, 'rice-cycle', 'weaving'],
+  collection: { weaving: { palette: 'coral' } },
+}
+const versionTwoFinished = {
+  ...versionTwoMidChapter,
+  completed: [...versionTwoMidChapter.completed, 'ansom', 'pottery'],
+  journal: [...versionTwoMidChapter.journal, 'ansom', 'pottery'],
+  collection: { weaving: { palette: 'coral' }, pottery: { shape: 'jar', pattern: 'dots' } },
+}
+
+test('literal mid-chapter and full chapter 2 saves migrate additively without rewriting the original', () => {
+  for (const fixture of [versionTwoMidChapter, versionTwoFinished]) {
+    const raw = JSON.stringify(fixture)
+    const storage = memoryStorage([[KEY, raw], ['another-game', 'keep']])
+    const restored = readProgress(storage)
+    assert.deepEqual(restored, { ...fixture, version: 3, appearance: { ...DEFAULT_APPEARANCE }, replays: [] })
+    assert.equal(storage.getItem(KEY), raw)
+    assert.equal(getChapterSummary(restored, 3).unlocked, fixture === versionTwoFinished)
+    assert.equal(getObjective(restored).targetId, fixture === versionTwoFinished ? 'craft-showcase' : 'cook')
+    assert.equal(writeProgress(restored, storage), true)
+    assert.deepEqual(readProgress(storage), restored)
+    assert.equal(JSON.parse(storage.getItem(KEY)).version, 3)
+    assert.equal(storage.getItem('another-game'), 'keep')
+  }
+})
+
+test('version 2 cannot accidentally migrate unrecognized chapter 3 fields into earned progress', () => {
+  const fixture = { ...versionTwoFinished, chapter: 3, completed: [...versionTwoFinished.completed, 'instruments', 'performance'], journal: [...versionTwoFinished.journal, 'instruments', 'performance'] }
+  const restored = readProgress(memoryStorage([[KEY, JSON.stringify(fixture)]]))
+  assert.equal(restored.chapter, 1)
+  assert.deepEqual(restored.completed, versionTwoFinished.completed)
+  assert.deepEqual(restored.journal, versionTwoFinished.journal)
+  assert.deepEqual(restored.collection, versionTwoFinished.collection)
+})
+
+test('chapter 3 checkpoints and final 12/12 completion survive reload with old artwork and sound setting', () => {
+  const storage = memoryStorage([[KEY, JSON.stringify(versionTwoFinished)]])
+  let state = applyAction(readProgress(storage), { type: 'chapter', chapter: 3 })
+  assert.equal(getObjective(state).targetId, 'musician')
+  const answers = [
+    ['instruments', { matches: ['strike', 'blow', 'clash'] }],
+    ['performance', { roles: { gesture: 'dancer', voice: 'singer', music: 'musician' } }],
+    ['shadow-story', { hero: 'bird', panels: ['arrive', 'rain', 'shelter'] }],
+    ['water-festival', { route: [1, 0, 2, 1, 2, 0] }],
+  ]
+  for (const [type, result] of answers) {
+    state = applyAction(state, { type, result })
+    assert.equal(writeProgress(state, storage), true)
+    assert.deepEqual(readProgress(storage), state)
+  }
+  assert.equal(state.completed.length, 12)
+  assert.equal(getObjective(state).targetId, 'heritage-showcase')
+  assert.equal(state.muted, true)
+  assert.deepEqual(state.position, versionTwoFinished.position)
+  assert.deepEqual(state.collection, versionTwoFinished.collection)
+  assert.equal(getChapterSummary(state, 1).completed, 4)
+  assert.equal(getChapterSummary(state, 2).completed, 4)
+  assert.equal(getChapterSummary(state, 3).completed, 4)
+  const earlierChapter = applyAction(state, { type: 'chapter', chapter: 2 })
+  assert.equal(writeProgress(earlierChapter, storage), true)
+  assert.deepEqual(readProgress(storage), earlierChapter)
+  assert.equal(applyAction(readProgress(storage), { type: 'chapter', chapter: 3 }).completed.length, 12)
 })

@@ -8,7 +8,7 @@
 .village-page :is(h1, h2, h3, p) { text-align: left; }
 .village-page svg { flex-shrink: 0; }
 .village-modal-tools { display: flex; gap: 4px; }
-.village-chapters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 12px; background: #e8e7d5; border-bottom: 1px solid #c4c9af; }
+.village-chapters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 12px; background: #e8e7d5; border-bottom: 1px solid #c4c9af; }
 .village-page .village-chapters button { min-height: 52px; padding: 6px 10px; border-radius: 5px; border: 1px solid #c5cbb3; background: #f5f0df; text-align: left; font-size: 11px; }
 .village-chapters button > span, .village-chapters button > strong, .village-chapters button > small { display: block; }
 .village-page .village-chapters button[aria-pressed="true"] { border-color: #315848; box-shadow: inset 3px 0 #315848; background: #dae2c8; }

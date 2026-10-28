@@ -1,0 +1,12 @@
+.village-progress-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.village-progress-cards article { border: 1px solid #d2cfb5; border-radius: 12px; padding: 16px; background: #f2eddc; min-width: 0; }
+.village-progress-cards article.is-earned { background: #e6ecd7; border-color: #a7bb8e; }
+.village-progress-title { display: flex; align-items: flex-start; gap: 10px; }
+.village-progress-title > svg { flex-shrink: 0; margin-top: 5px; color: #597147; }
+.village-progress-title h3 { margin: 0; line-height: 1.8; font-size: 15px; }
+.village-progress-cards p { font-size: 12px; line-height: 1.9; }
+.village-progress-cards small { line-height: 1.9; display: block; }
+.village-progress-cards progress { display: block; width: 100%; height: 10px; accent-color: #52764e; }
+.village-progress-cards .village-progress-count { font-weight: 700; margin-bottom: 5px; }
+.village-progress-cards button { width: 100%; min-height: 44px; white-space: normal; }
+@media (max-width: 560px) { .village-progress-cards { grid-template-columns: 1fr; } }

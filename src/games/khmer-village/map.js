@@ -27,6 +27,11 @@ export const INTERACTIONS = Object.freeze([
   { id: 'pot-display', name: 'តាំងបង្ហាញឆ្នាំង', x: 630, y: 1010, kind: 'display' },
   { id: 'jar-display', name: 'តាំងបង្ហាញក្អម', x: 825, y: 990, kind: 'display' },
   { id: 'craft-showcase', name: 'ស្នាដៃសហគមន៍', x: 1100, y: 1290, kind: 'place' },
+  { id: 'musician', name: 'លោកពូ វិសាល', x: 600, y: 1190, kind: 'npc' },
+  { id: 'dance-guide', name: 'អ្នកស្រី មេត្តា', x: 900, y: 1350, kind: 'npc' },
+  { id: 'storyteller', name: 'អ្នកមីង សុរិយា', x: 1420, y: 1000, kind: 'npc' },
+  { id: 'boat-guide', name: 'បង តារា', x: 1700, y: 675, kind: 'npc' },
+  { id: 'heritage-showcase', name: 'មុំចំណេះដឹងរបស់ភូមិ', x: 1040, y: 1070, kind: 'place' },
 ])
 export const PALMS = Object.freeze([
   { x: 130, y: 520, scale: 1 }, { x: 215, y: 650, scale: 0.8 },
@@ -84,6 +89,10 @@ export function findNearby(position, hiddenItems = []) {
   return nearest
 }
 export function zoneAt({ x, y }) {
+  if (x > 1635 && y > 540 && y < 900) return 'ជ្រុងសិក្សាក្រុមទូក'
+  if (x > 1350 && x < 1570 && y > 850 && y < 1080) return 'ជ្រុងនិទានរឿង'
+  if (x > 790 && x < 1010 && y > 1230) return 'កន្លែងស្គាល់សិល្បៈសម្ដែង'
+  if (x > 500 && x < 700 && y > 1090 && y < 1250) return 'ជ្រុងស្គាល់ឧបករណ៍ភ្លេង'
   if (x > 1240 && y < 560) return 'ទីធ្លាមុខវត្ត'
   if (x > 1290 && y < 950) return 'មាត់ស្រះ'
   if (x > 850 && x < 1160 && y < 480) return 'ជ្រុងតម្បាញជិតផ្សារ'

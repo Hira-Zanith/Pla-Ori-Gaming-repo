@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { applyAction, CHAPTERS, createProgress, getChapterSummary, getObjective, normalizeProgress } from './progress.js'
 import { getDialogue } from './dialogue.js'
+import { getHeritageDialogue } from './heritageDialogue.js'
+import { HERITAGE_QUESTS } from './heritageActivities.js'
 import { SPAWN } from './map.js'
 
 const act = (state, type, extra = {}) => applyAction(state, { type, ...extra })
@@ -162,8 +164,8 @@ function riceInspected() {
 const completeNew = (state, id) => act(state, id, { result: results[id] })
 
 test('chapter 2 unlocks after quest 4 without changing the completed chapter 1 count', () => {
-  assert.equal(CHAPTERS.length, 2)
-  assert.deepEqual(CHAPTERS.map(chapter => chapter.questIds.length), [4, 4])
+  assert.equal(CHAPTERS.length, 3)
+  assert.deepEqual(CHAPTERS.map(chapter => chapter.questIds.length), [4, 4, 4])
   const locked = preparationComplete()
   assert.equal(getChapterSummary(locked, 2).unlocked, false)
   assert.equal(act(locked, 'chapter', { chapter: 2 }), locked)
@@ -246,7 +248,7 @@ test('invalid new quest evidence or cosmetic choices do not produce completion r
   assert.equal(act(state, 'pottery', { result: { shape: 'jar', use: 'store-water', pattern: 'sacred-symbol' } }), state)
 })
 
-test('version 2 normalization strips forged future rewards and repairs only cosmetic choices', () => {
+test('normalization strips forged chapter 2 rewards and repairs only cosmetic choices', () => {
   const early = normalizeProgress({ ...chapterTwoStart(), completed: [...CHAPTERS[0].questIds, 'weaving', 'pottery'], collection: { weaving: { palette: 'coral' }, pottery: { shape: 'jar', pattern: 'lines' } }, journal: ['newyear', 'weaving', 'pottery'] })
   assert.deepEqual(early.completed, CHAPTERS[0].questIds)
   assert.deepEqual(early.collection, {})
@@ -258,4 +260,107 @@ test('version 2 normalization strips forged future rewards and repairs only cosm
   assert.deepEqual(repaired.collection, { weaving: { palette: 'gold' }, pottery: { shape: 'pot', pattern: 'triangles' } })
   assert.deepEqual(repaired.inspected, full.inspected)
   assert.deepEqual(repaired.journal, full.journal)
+})
+
+const heritageResults = {
+  instruments: { matches: ['strike', 'blow', 'clash'] },
+  performance: { roles: { gesture: 'dancer', voice: 'singer', music: 'musician' } },
+  'shadow-story': { hero: 'cat', panels: ['arrive', 'rain', 'shelter'] },
+  'water-festival': { route: [1, 0, 2, 1, 2, 0] },
+}
+function chapterTwoComplete() {
+  let state = riceInspected()
+  for (const id of CHAPTERS[1].questIds) state = completeNew(state, id)
+  return state
+}
+const completeHeritage = (state, id) => act(state, id, { result: heritageResults[id] })
+const chapterThreeStart = () => act(chapterTwoComplete(), 'chapter', { chapter: 3 })
+
+test('chapter 3 unlocks only after all eight earlier quests and keeps earlier rewards', () => {
+  let locked = riceInspected()
+  for (const id of ['rice-cycle', 'weaving', 'ansom']) locked = completeNew(locked, id)
+  assert.equal(getChapterSummary(locked, 3).unlocked, false)
+  assert.equal(act(locked, 'chapter', { chapter: 3 }), locked)
+  for (const quest of HERITAGE_QUESTS) {
+    assert.equal(completeHeritage(locked, quest.id), locked)
+    assert.equal(getHeritageDialogue(locked, quest.targetId).activity, null)
+  }
+  const complete = act(completeNew(locked, 'pottery'), 'sound', { muted: true })
+  assert.equal(getChapterSummary(complete, 3).unlocked, true)
+  assert.equal(complete.chapter, 2)
+  assert.equal(getHeritageDialogue(complete, 'musician').activity, null)
+  const selected = act(complete, 'chapter', { chapter: 3 })
+  assert.equal(getChapterSummary(selected).completed, 0)
+  assert.equal(getObjective(selected).targetId, 'musician')
+  assert.deepEqual(selected.completed, complete.completed)
+  assert.deepEqual(selected.collection, complete.collection)
+  assert.deepEqual(selected.position, complete.position)
+  assert.equal(selected.muted, true)
+})
+
+test('quests 9–12 require valid results in order and award one journal entry without new collection state', () => {
+  let state = chapterThreeStart()
+  const previousCollection = structuredClone(state.collection)
+  for (const quest of HERITAGE_QUESTS) {
+    assert.equal(getObjective(state).targetId, quest.targetId)
+    const before = structuredClone(state)
+    const dialogue = getHeritageDialogue(state, quest.targetId)
+    assert.equal(dialogue.activity, quest.id)
+    assert.ok(dialogue.pages.every(page => typeof page === 'string' && page.length > 0))
+    assert.deepEqual(state, before, 'opening dialogue must not award completion')
+    for (const future of HERITAGE_QUESTS.filter(item => item.id !== quest.id && !state.completed.includes(item.id))) {
+      assert.equal(completeHeritage(state, future.id), state)
+      assert.equal(getHeritageDialogue(state, future.targetId).activity, null)
+    }
+    for (const result of [undefined, null, {}, { cancelled: true }]) assert.equal(act(state, quest.id, { result }), state)
+    const previous = state
+    state = completeHeritage(state, quest.id)
+    assert.notEqual(state, previous)
+    assert.deepEqual(previous, before)
+    assert.equal(state.completed.filter(id => id === quest.id).length, 1)
+    assert.equal(state.journal.filter(id => id === quest.id).length, 1)
+    assert.equal(completeHeritage(state, quest.id), state)
+    assert.equal(getHeritageDialogue(state, quest.targetId).activity, null)
+    assert.deepEqual(normalizeProgress(state), state)
+    assert.deepEqual(state.collection, previousCollection)
+  }
+  assert.equal(state.completed.length, 12)
+  for (const chapter of [1, 2, 3]) assert.equal(getChapterSummary(state, chapter).completed, 4)
+  assert.equal(getObjective(state).targetId, 'heritage-showcase')
+  assert.equal(getHeritageDialogue(state, 'heritage-showcase').activity, null)
+})
+
+test('chapter switching and incomplete heritage results cannot silently complete activities', () => {
+  const state = chapterThreeStart()
+  assert.equal(act(state, 'instruments', { result: { matches: ['strike', 'blow'] } }), state)
+  assert.equal(act(state, 'instruments', { result: { matches: ['blow', 'strike', 'clash'] } }), state)
+  const instruments = completeHeritage(state, 'instruments')
+  assert.equal(act(instruments, 'performance', { result: { roles: { gesture: 'dancer', voice: 'singer' } } }), instruments)
+  const performance = completeHeritage(instruments, 'performance')
+  assert.equal(act(performance, 'shadow-story', { result: { hero: 'cat', panels: ['rain', 'arrive', 'shelter'] } }), performance)
+  const story = completeHeritage(performance, 'shadow-story')
+  assert.equal(act(story, 'water-festival', { result: { route: [1, 0, 2, 1, 2] } }), story)
+  const away = act(story, 'chapter', { chapter: 1 })
+  assert.equal(completeHeritage(away, 'water-festival'), away)
+  assert.equal(getHeritageDialogue(away, 'boat-guide').activity, null)
+  const resumed = act(away, 'chapter', { chapter: 3 })
+  assert.equal(getObjective(resumed).targetId, 'boat-guide')
+  assert.deepEqual(resumed, story)
+})
+
+test('version 3 normalization removes future and duplicate heritage progress without losing chapter 2', () => {
+  const complete = chapterTwoComplete()
+  const missingFirst = normalizeProgress({ ...complete, chapter: 3, completed: [...complete.completed, 'performance', 'shadow-story', 'water-festival'], journal: [...complete.journal, ...CHAPTERS[2].questIds] })
+  assert.deepEqual(missingFirst.completed, complete.completed)
+  assert.deepEqual(missingFirst.journal, complete.journal)
+  assert.equal(missingFirst.chapter, 3)
+  assert.equal(getObjective(missingFirst).targetId, 'musician')
+  const partial = normalizeProgress({ ...missingFirst, completed: [...complete.completed, 'instruments', 'instruments', 'shadow-story', 'unknown'], journal: [...complete.journal, ...CHAPTERS[2].questIds] })
+  assert.deepEqual(partial.completed, [...complete.completed, 'instruments'])
+  assert.deepEqual(partial.journal, [...complete.journal, 'instruments'])
+  assert.deepEqual(partial.collection, complete.collection)
+  const premature = normalizeProgress({ ...chapterOneComplete(), chapter: 3, completed: [...CHAPTERS[0].questIds, ...CHAPTERS[2].questIds] })
+  assert.deepEqual(premature.completed, CHAPTERS[0].questIds)
+  assert.equal(premature.chapter, 1)
+  assert.equal(getChapterSummary(premature, 3).unlocked, false)
 })

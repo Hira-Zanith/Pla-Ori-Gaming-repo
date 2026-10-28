@@ -1,8 +1,8 @@
 # ដំណើរផ្សងព្រេងភូមិខ្មែរ
 
 Khmer Village Adventure ជាហ្គេមរុករក 2D ក្នុងភូមិស្រមៃមួយ ដែលកំពុងត្រៀមចូលឆ្នាំខ្មែរ។
-ហ្គេមមានបេសកកម្ម ៤ ការសន្ទនា កំណត់ត្រាចំណេះដឹង និងចុងបញ្ចប់។
-គោលដៅរយៈពេលគឺ ១០–១៥ នាទីសម្រាប់អ្នកចាប់ផ្តើមដែលអាន និងរុករក។
+ហ្គេមមានបេសកកម្ម ១២ ក្នុងជំពូក ៣ ការសន្ទនា កំណត់ត្រាចំណេះដឹង បណ្ដុំស្នាដៃ និងចុងបញ្ចប់តាមជំពូក។
+ជំពូកទី 1 «ស្គាល់ភូមិ» មាន Quest 1–4; ជំពូកទី 2 «ជីវិត និងសិប្បកម្ម» មាន Quest 5–8; ជំពូកទី 3 «សិល្បៈ និងបេតិកភណ្ឌ» មាន Quest 9–12។
 មិនបង្ខំឱ្យរង់ចាំ និងមិនមានកំណត់ពេល; រយៈពេលពិតអាស្រ័យលើល្បឿនអាន។
 នេះមិនមែនជាការស្ដារប្រវត្តិសាស្ត្រត្រឹមត្រូវ ឬការបង្ហាញទំនៀមទម្លាប់គ្រប់តំបន់ទេ។
 
@@ -15,10 +15,12 @@ npm run dev
 npm run lint
 npm run build
 node --test src/games/khmer-village/*.test.mjs
+node --test src/games/survival/*.test.mjs
 ```
 
 បើក `/play/khmer-village` តាម port ដែល Vite បង្ហាញ។
-ម៉ាស៊ីនមេក្នុងការអភិវឌ្ឍនេះប្រើ `http://127.0.0.1:5173/play/khmer-village`។
+`npm run dev` ជាទូទៅចាប់ផ្ដើមនៅ port 5173; ពិនិត្យ URL ពិតក្នុង terminal។
+ការសាកជុំនេះប្រើ port 5175 ដាច់ពី save ចាស់នៅ port 5173។ ប្រើ hostname និង port ដដែលដើម្បីបន្ត save ដដែល។
 ទំព័រព័ត៌មាន៖ `/games/khmer-village`; កាតហ្គេមនៅ `/games`។
 LAST SURVIVOR នៅ `/play/last-survivor` ដដែល។
 
@@ -27,15 +29,88 @@ React Router 7.18.4 និង lucide-react 1.59.0។ មិនមាន dependen
 
 ## របៀបបញ្ជា
 
+### Fullscreen និងផ្ទៃលេងពង្រីក
+
+- ចុច **ពេញអេក្រង់** ក្នុង toolbar ដើម្បីស្នើ Fullscreen ពី browser។ ហ្គេមមិនចូលដោយស្វ័យប្រវត្តិ។
+- ចុច **ចាកចេញពីពេញអេក្រង់** ឬ Escape ដើម្បីចេញ។ Escape ដំបូងសម្រាប់ចេញពីទំហំធំ;
+  បន្ទាប់ពីចេញ សូមលែងគ្រាប់ចុច រួចចុចម្ដងទៀតដើម្បី pause ឬបិទសន្ទនា។
+- ប៊ូតុងទំហំក៏មាននៅខាងលើ Dialogue, Journal, Collection, Pause, Mini-game និង Ending។
+  អាចប្ដូរពាក់កណ្ដាលសកម្មភាពដោយមិនបាត់ជំហាន។
+- បើ browser មិនគាំទ្រ ឬបដិសេធ Fullscreen សូមចុច **ពង្រីកផ្ទៃលេង** (រូបព្រួញពង្រីក)
+  ដើម្បីប្រើ CSS overlay។ ជម្រើសនេះអាចនៅមាន Browser Toolbar ហើយមិនមែន Native Fullscreen ទេ។
+- ពេលពង្រីក ប៊ូតុង **ចាកចេញពីផ្ទៃលេងពង្រីក** និង Escape អាចត្រឡប់ទៅ layout ដើម។
+  ការរមូរទំព័រត្រូវបានបិទបណ្ដោះអាសន្ន ប៉ុន្តែសន្ទនា/Journal វែងនៅតែអាចរមូរបាន។
+- មិនបង្ខំ orientation; portrait/landscape ប្រើទំហំ viewport និង safe-area។
+
+`KhmerVillage.jsx` រក្សា wrapper ដដែលសម្រាប់ canvas និង React UI។ Navbar/header/footer នៅក្រៅ wrapper។
+Modal ទាំងអស់នៅខាងក្នុង wrapper ដោយមិនមាន portal ទៅ body។ `DisplayControls.jsx` ប្រើ context ដើម្បី
+បង្ហាញប៊ូតុងដូចគ្នាក្នុង toolbar និង modal ដោយមិន remount mini-game។ `fullscreen.js` គ្រប់គ្រង API,
+fullscreenchange, Escape និង scroll restoration។ `Fullscreen.css` រៀបចំផ្ទៃលេងពេញ viewport។
+ResizeObserver ដដែលគ្រប់គ្រង Phaser Scale.NONE; window resize ប្រើតែជាជម្រើសជំនួសបើគ្មាន observer។
+Fullscreen មិនផ្លាស់ប្ដូរ world coordinates, quest IDs ឬ save schema v3។
+
+វិធីសាក Native Fullscreen ដោយដៃក្នុង Chrome/Edge/Firefox ដែលគាំទ្រ៖
+
+1. បើក `/play/khmer-village`, ចុចបន្ត ហើយចុចពេញអេក្រង់។ ពិនិត្យថា Navbar/Footer បាត់
+   ប៉ុន្តែ HUD និងប៊ូតុងនៅមាន។ បើ browser បដិសេធ សាកជម្រើសពង្រីកផ្ទៃលេង។
+2. ចូល/ចេញ 3 ដងតាមប៊ូតុង និង Escape; ចុច WASD រួចប្ដូរទំហំ ដើម្បីពិនិត្យថាគ្មានចលនាជាប់។
+3. បើក Journal វែង រមូរដល់ចុង និងពិនិត្យប៊ូតុងចាកចេញនៅខាងលើ។
+4. ក្នុង mini-game ធ្វើមួយជំហាន → ចូលពេញអេក្រង់ → ចេញ → ពិនិត្យជំហានដដែល។
+5. សាក portrait/landscape និង touch លើឧបករណ៍ពិត។ ចេញទៅ `/games`, ចូលវិញ និង Reload ដើម្បីពិនិត្យ save។
+
+API យោង៖ [Fullscreen Standard](https://fullscreen.spec.whatwg.org/) និង
+[MDN requestFullscreen](https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen)។
+
+ការផ្ទៀងផ្ទាត់ Fullscreen ថ្ងៃទី ២៧ តុលា ២០២៦៖
+
+- `npm run lint` និង `npm run build`: PASS។ Build នៅមាន warnings ចាស់អំពី Google Fonts `@import`,
+  Phaser chunk ធំ និង plugin timing។
+- តេស្តហ្គេមទាំងអស់ **173/173 PASS**៖ Khmer Village **69**, ក្នុងនោះ Fullscreen **13**;
+  LAST SURVIVOR **35** និងហ្គេមផ្សេង **69**។ គ្មាន failed/skipped/cancelled។
+- Fullscreen tests ប្រើ mock DOM/API ដើម្បីសាក rejection, missing API, fullscreenchange,
+  Escape, scroll/style restoration, re-entry, cleanup និង pending request ក្រោយ unmount។
+  រួមទាំង browser រមូរមុន fullscreenchange និងការចេញដោយ browser ស្របពេល exit request reject។
+  Scroll ត្រូវបានចងចាំមុន request ហើយស្ដារក្រោយ layout; route cleanup បោះបង់ frame ដែលនៅសល់។
+- **Native Fullscreen ពិតបានសាក** ក្នុង in-app browser៖ ចូល/ចេញច្រើនដងតាមប៊ូតុង និង Escape;
+  `:fullscreen` ផ្គូផ្គង wrapper ហើយ canvas និង React UI នៅក្នុងផ្ទៃ 1536×864។ គ្មាន Mock API ក្នុងការសាកនេះ។
+- CSS fallback បានសាកដាច់ដោយឡែក៖ wrapper ពេញ viewport, គ្មាន `:fullscreen`, scroll lock/restore
+  និងប៊ូតុងចាកចេញ។ Journal រមូរដល់ scrollTop ប្រហែល 1203px ហើយ exit នៅតែមើលឃើញ។
+  Native និង fallback ស្ដារ page scroll ពី 275.2px ទៅ 275.2px វិញ។
+- Dialogue, Journal, Collection, Pause, Mini-game និង Ending បានបើកពេលពង្រីក។
+  Mini-game ស្រមោលនៅ 1/3 ដដែលក្រោយ native exit → fallback → pause/resume → resize;
+  ទូកនៅ 2/6 ដដែលក្រោយ Escape ហើយអាចបន្តក្នុង native រហូតដល់ Ending 12 Quest។
+- Viewport 1280×900, 390×844, 320×740 និង 844×390 បានសាក។ Mobile fallback មិនមាន
+  horizontal overflow; controls នៅដាច់ពី canvas ហើយប៊ូតុងចលនាចុចជាប់បានដោយ scrollY មិនផ្លាស់ប្ដូរ។
+  WASD និង Enter ក្នុង mini-game ដំណើរការ។ Native desktop បានផ្ទៀងផ្ទាត់ក្នុងផ្ទាំងថ្មីគ្មាន viewport override។
+- ចេញទៅ `/games` ទាំងពី native និង fallback៖ canvas 0, fullscreen ចប់ និង inline scroll styles ស្អាត។
+  ត្រឡប់តាម game card → Play Now មាន canvas 1។ Reload រក្សា 4/4 ទាំង 3 ជំពូក, Journal 14
+  និង Collection ក្រមាខៀវ/ក្អមត្រីកោណ ក្នុង save សាកល្បង។
+- LAST SURVIVOR smoke test៖ Play, WASD, auto-fire និង Pause; 21 វិនាទីបាន 14 kills និង 430 score។
+  Console errors 0 ក្នុងផ្ទាំង Village និង Survivor ដែលបានសាក។
+- Browser ដែលគ្មាន API ឬ reject ត្រូវបានសាកដោយ mock tests; មិនបានបង្ខំ browser ពិតឱ្យ reject។
+  Android/iOS ពិត, multi-touch, notch, orientation rotation និង browser ផ្សេងនៅត្រូវសាកដោយដៃ។
+  Viewport simulation មិនជំនួសឧបករណ៍ពិតទេ។
+
+រត់តេស្តទាំងអស់តាម PowerShell៖
+
+```powershell
+$gameTests = rg --files src/games -g '*.test.mjs'
+node --test $gameTests
+```
+
+### Keyboard និងប៊ូតុងហ្គេម
+
 - WASD ឬ Arrow keys៖ ដើរ; ចលនាទ្រេតមិនលឿនជាងចលនាត្រង់ទេ។
 - E ឬ Space៖ និយាយ/មើលវត្ថុដែលនៅជិត។
 - Escape ឬ P៖ ផ្អាកពេលដើររុករក។ ប៊ូតុងបន្តអាចប្រើបានក្នុងម៉ឺនុយ។
 - ទូរសព្ទ៖ ប៊ូតុងទិសដៅ និងប៊ូតុង «សន្ទនា / មើល»។
 - Tab / Shift+Tab / Enter៖ ផ្លាស់ប្តូរ និងជ្រើសប៊ូតុងក្នុងសន្ទនា/ម៉ឺនុយ។
 - សកម្មភាពកន្សែង៖ ចុចកន្លែងលេខ ១–៦ ឬប្រើគ្រាប់ចុច 1–6 ក្រោយលាក់កន្សែង។
+- សកម្មភាព Quest 5–8៖ ចុចប៊ូតុងដោយ mouse/touch ឬ Tab និង Enter; មិនត្រូវអូសវត្ថុ ឬចុចឱ្យទាន់ពេល។
+- ក្នុងសកម្មភាពជំពូកទី 2 មានប៊ូតុង pause, មើលគំរូ, សាកឡើងវិញ និងចាកចេញ។ X ឬ Escape ចាកចេញដោយមិនផ្ដល់រង្វាន់សកម្មភាពមិនទាន់បានបញ្ជាក់។
 - ពេលសន្ទនា សកម្មភាព ឬម៉ឺនុយបើក ចលនាត្រូវបានបិទ។
 
-## ដើរតាមបេសកកម្ម
+## ដើរតាមបេសកកម្មជំពូកទី 1
 
 1. ចេញពីផ្ទះទៅខាងកើតបន្តិច ជួប **លោកតា សុខ**។ អានសន្ទនា និងជ្រើសពាក្យស្វាគមន៍សមរម្យ។
 2. ទៅផ្សារខាងជើង។ ជួប **អ្នកស្រី មាលា** ហើយមើលតាំងបង្ហាញ **ក្រមា** និង **សំពត់** ទាំងពីរ។
@@ -45,29 +120,97 @@ React Router 7.18.4 និង lucide-react 1.59.0។ មិនមាន dependen
    និង **ក្រណាត់តុបតែង** នៅជិតផ្សារ។ យកទាំងបីទៅប្រគល់បង ចន្ទ។
 4. ជួប **ដារ៉ា** ជិតទីជួបជុំ។ អានការណែនាំ រួចលេងសកម្មភាពចាំទីតាំងកន្សែង ៣ ជុំ។
    មើលទីតាំងសិន ចុចលាក់ រួចជ្រើសលេខ។ ចម្លើយខុសអាចសាកឡើងវិញដោយគ្មានពិន័យ។
-5. អានសារបញ្ចប់។ អាចបន្តរុករក មើលស្រះ ស្រែ និងខាងក្រៅវត្ត ឬចាប់ផ្ដើមថ្មី។
+
+អានសារបញ្ចប់ជំពូកទី 1 4/4។ ជ្រើស «បន្តជំពូកទី 2» ឬបន្តរុករក មើលស្រះ ស្រែ
+និងខាងក្រៅវត្ត។ Save ដែលបាន 4/4 ពីកំណែចាស់អាចបន្តជំពូកទី 2 ដោយមិនលេងឡើងវិញ។
 
 ចុច «បន្ទាប់» ដើម្បីអានបន្ត និងប៊ូតុងចុងក្រោយដើម្បីទទួលវត្ថុ/បញ្ចប់សន្ទនា។
 X ឬ Escape បិទសន្ទនាដោយមិនទទួល action ដែលមិនទាន់អានចប់។
 ផ្កាយលើផែនទីបង្ហាញគោលដៅបន្ទាប់។ វត្ថុសម្ភារៈមិនអាចប្រមូលស្ទួន។
 
+## ដើរតាមបេសកកម្មជំពូកទី 2
+
+ជ្រើសជំពូកទី 2 ក្រោយបញ្ចប់ Quest 4។ Chapter selector បង្ហាញចំនួន 0/4–4/4
+ដាច់ពីជំពូកទី 1។ សញ្ញាផ្កាយ និងព្រួញគោលដៅជួយនាំផ្លូវ។ ទូរសព្ទមានប៊ូតុង
+«បញ្ជីបេសកកម្ម និងតម្រុយ»; ការចុចវាបិទចលនារហូតដល់បិទ modal។
+
+1. **Quest 5 — ពីស្រូវទៅអង្ករ**៖ ទៅជួប **អ្នកមីង សុភា** តាមផ្លូវជិតស្រែខាងលិច។
+   អានការណែនាំចប់ រួចមើលតាំង **ស្រូវ** និង **អង្ករ** ទាំងពីរ។ ត្រឡប់ទៅកសិករ។
+   លំដាប់គំរូក្នុងហ្គេមគឺ **ដាំ និងថែស្រូវ → ច្រូតស្រូវទុំ → បោកបែនស្រូវ → សម្អាត និងសម្ងួត → កិនស្រូវយកអង្ករ**។
+   ចម្លើយខុសបង្ហាញការពន្យល់ ហើយអាចសាកម្តងទៀត។ ចុចប៊ូតុងបញ្ចប់ដើម្បីបាន 1/4 និង journal ថ្មី។
+2. **Quest 6 — ស្គាល់ការត្បាញក្រមា**៖ ជួប **អ្នកស្រី ស្រីមុំ** នៅជ្រុងសិប្បកម្មខាងកើតផ្សារ។
+   អាចមើលគំរូកីតម្បាញក្បែរនោះ។ ជ្រើសពណ៌មាស ខៀវ ឬក្រហមដី ហើយបំពេញលំនាំ
+   **សញ្ញាបូក → ការ៉េ → សញ្ញាបូក**។ ចុច «រក្សាក្រមាគំរូ» ដើម្បីបាន 2/4, journal និងក្រមាក្នុង Collection។
+3. **Quest 7 — ស្គាល់នំអន្សមចេក**៖ ជួប **អ្នកមីង ចំប៉ី** ខាងជើងទីធ្លាសហគមន៍។
+   ជ្រើស **អង្ករដំណើប ចេកទុំ និងសាច់ដូងកោស**។ សាច់ជ្រូកជាស្នូលរបស់អន្សមប្រភេទផ្សេង
+   ហើយមិនត្រូវបានជ្រើសសម្រាប់គំរូនេះទេ។ រៀប **ស្លឹកចេក → រាយអង្ករដំណើបលាយដូង → ដាក់ចេក → វេចស្លឹក → ចងនំ**។
+   ចុច «ចែកនំជាមួយអ្នកភូមិ» ដើម្បីបាន 3/4, journal និងនំគំរូនៅទីតាំងតាំងបង្ហាញ។ មិនរង់ចាំពេលចម្អិនពិត។
+4. **Quest 8 — សិប្បកម្មដីឥដ្ឋ**៖ ជួប **លោកពូ វណ្ណា** តាមផ្លូវខាងលិចទីធ្លាសហគមន៍។
+   មានតាំងឆ្នាំង និងក្អមក្បែរតូប។ ជ្រើស **ឆ្នាំង → ចម្អិន** ឬ **ក្អម → ដាក់ទឹក**។
+   ជ្រើសលំនាំត្រីកោណ បន្ទាត់ ឬចំណុច រួចចុច «ដាក់ស្នាដៃក្នុងទីជួបជុំ»។
+   ទទួលបាន 4/4, journal, ស្នាដៃដីឥដ្ឋ និងឈុតបញ្ចប់ជំពូកទី 2។
+
+ស្នាដៃពី Quest 6 និង 8 បង្ហាញក្នុងប៊ូតុង **ស្នាដៃរបស់អ្នក** និងនៅជ្រុងតាំងបង្ហាញខាងត្បូងទីធ្លាសហគមន៍។
+Collection មិនមែនជាកាបូបសម្ភារៈប្រគល់របស់ Quest 3 ទេ។ Quest ថ្មីត្រូវធ្វើតាមលំដាប់;
+NPC ផ្សេងនឹងណែនាំឱ្យទៅគោលដៅបច្ចុប្បន្នសិន។ ចុចបញ្ចប់ ឬពិនិត្យដដែលមិនផ្ដល់រង្វាន់ស្ទួន។
+
+សកម្មភាពទាំងនេះជាការកែសម្រួលសម្រាប់សិក្សា។ វិធីកសិកម្ម រូបមន្ត និងសិប្បកម្មពិតអាចខុសគ្នា។
+គំរូ + / □ / + និងលំនាំដីឥដ្ឋជាការរចនាថ្មី មិនមែនជាលំនាំប្រពៃណីមានឈ្មោះ ឬវត្ថុសក្ការៈទេ។
+
+## ដើរតាមបេសកកម្មជំពូកទី 3
+
+ក្រោយ Quest 8 ចុច «បន្តជំពូកទី 3» ឬជ្រើសជំពូកទី 3 ក្នុង chapter selector។
+
+1. **Quest 9**៖ ជួប **លោកពូ វិសាល** ខាងត្បូងផ្ទះ។ ផ្គូផ្គង **រនាតឯក → គោះដោយអន្លូង, ស្រឡៃ → ផ្លុំ, ឈឹង → វាយប៉ះគ្នា**។
+2. **Quest 10**៖ ជួប **អ្នកស្រី មេត្តា** នៅឆាកខាងត្បូងភូមិ។ ផ្គូផ្គង **កាយវិការ → អ្នករាំ, ពាក្យច្រៀង → អ្នកច្រៀង, ភ្លេងអម → អ្នកភ្លេង**។
+3. **Quest 11**៖ ជួប **អ្នកមីង សុរិយា** ខាងត្បូងស្រះ។ អានបរិបទស្បែកធំ រួចជ្រើសបក្សី/ឆ្មាសម្រាប់រឿងប្រឌិតថ្មី៖ **មកដល់សួន → ភ្លៀងធ្លាក់ → មិត្តចែករំលែកម្លប់**។
+4. **Quest 12**៖ ជួប **បង តារា** នៅដីខាងកើតស្រះ។ មើលសញ្ញា ប្ដូរទិស និងអុំគំរូទូក៖ **កណ្ដាល → ឆ្វេង → ស្ដាំ → កណ្ដាល → ស្ដាំ → ឆ្វេង**។ គ្មានពេលកំណត់។
+
+ចុចប៊ូតុងបញ្ចប់ទើបរក្សា Quest និង Journal ថ្មីមួយ។ ក្រោយ Quest 12 មានឈុតបញ្ចប់
+និងមុំចំណេះដឹងសហគមន៍។ Collection ក្រមា/ដីឥដ្ឋចាស់នៅដដែល។ បុណ្យអុំទូកនៅក្នុង
+ការតាំងសិក្សាគឺបរិបទផ្សេងពីចូលឆ្នាំក្នុងរឿងដើម។ គំរូរឿងស្រមោលមិនមែនការសម្ដែងស្បែកធំទេ។
+
 ## ពន្យល់កូដសម្រាប់អ្នកចាប់ផ្ដើម
 
 React និង Phaser បែងចែកការងារគ្នា៖
 
-- `../KhmerVillage.jsx`: React បង្ហាញម៉ឺនុយ សន្ទនាខ្មែរ បេសកកម្ម កាបូប សៀវភៅ និងសកម្មភាពកន្សែង។
+- `../KhmerVillage.jsx`: React បង្ហាញម៉ឺនុយ សន្ទនាខ្មែរ chapter selector បេសកកម្ម កាបូប សៀវភៅ សកម្មភាពកន្សែង និង ending តាមជំពូក។
 - `../KhmerVillage.css`: ពណ៌ ទំហំអក្សរ ការបត់បន្ទាត់ និងទម្រង់ទូរសព្ទ។
 - `VillageScene.js`: Phaser គូរទេសភាព តួអង្គ សញ្ញាគោលដៅ និងគ្រប់គ្រងចលនា/កាមេរ៉ា។
 - `map.js`: ទំហំភូមិ ទីតាំងអ្នកភូមិ/វត្ថុ និងកន្លែងដែលមិនអាចដើរកាត់។
 - `dialogue.js`: សន្ទនាតាមមនុស្ស និងដំណាក់កាលបេសកកម្ម។
 - `progress.js`: ច្បាប់បេសកកម្ម និងការត្រួតពិនិត្យស្ថានភាព។ មិនពឹងផ្អែកលើ React ឬ Phaser។
+- `activities.js`: `createActivity()`, `activityReducer()`, `toActivityResult()` និង `validateActivityResult()` គ្រប់គ្រង Quest 5–8 ដោយមិនពឹងលើ UI។
+- `ChapterActivities.jsx`, `ChapterActivities.css`: ប៊ូតុង គំរូ រូប SVG ការពន្យល់ និងការបង្ហាញសកម្មភាពទាំងបួន។
+- `heritageActivities.js`: ច្បាប់ និងការផ្ទៀងផ្ទាត់លទ្ធផល Quest 9–12; `HeritageActivities.jsx`/`.css` បង្ហាញសកម្មភាព និងរូប SVG។
+- `heritageDialogue.js`: សន្ទនា និងតម្រុយរបស់ NPC ជំពូកទី 3។
+- `Collection.jsx`: គូរស្នាដៃដែលបានរក្សាទុកតាមពណ៌ ទម្រង់ និងលំនាំ។
 - `storage.js`: អាន/រក្សាទុក និងត្រួតពិនិត្យ localStorage។
 - `audio.js`: សំឡេងខ្លីដែលបង្កើតដោយ Web Audio។
 - `village-cover.svg`: រូបគម្របក្នុងបណ្ដុំហ្គេម។
+- `CULTURAL_SOURCES.md`: URL, ចំណុចគាំទ្រ និងកម្រិតការផ្ទៀងផ្ទាត់មាតិកាជំពូកទី 2។
 
 ឧទាហរណ៍លំហូរ៖ អ្នកចុច E → Scene ផ្ញើ `village:interact` ជាមួយ id → React ទទួលសន្ទនា
 ពី `getDialogue()` → អ្នកអានចប់ → `applyAction()` ធ្វើបច្ចុប្បន្នភាពបេសកកម្ម → React
 រក្សាទុក ហើយផ្ញើ `village:command` ទៅ Scene ដើម្បីលាក់វត្ថុដែលបានប្រមូល ឬតុបតែងទីជួបជុំ។
+
+Quest ថ្មីប្រើ ID ថេរ `rice-cycle`, `weaving`, `ansom`, `pottery`។ `CHAPTERS` និង
+`getChapterSummary()` បែងចែកចំនួន quest តាមជំពូក; `getObjective()` ផ្ដល់តម្រុយ និង `targetId`។
+សកម្មភាពបញ្ចប់ផ្ញើ `{ type, result }` ទៅ `applyAction()` ដែលពិនិត្យលំដាប់ និងលទ្ធផលមុនផ្ដល់រង្វាន់។
+React ផ្ញើ progress និង `targetId` ទៅ Scene; Scene គូរ Collection ដដែលនៅទីជួបជុំ។
+
+ទម្រង់ Collection ក្នុង save៖
+
+```js
+collection: {
+  weaving: { palette: 'indigo' }, // gold | indigo | coral
+  pottery: { shape: 'jar', pattern: 'dots' }, // pot | jar; triangles | lines | dots
+}
+```
+
+មាន NPC ថ្មី `farmer`, `weaver`, `cook`, `potter` និងតាំងបង្ហាញ
+`paddy-display`, `rice-display`, `loom-display`, `pot-display`, `jar-display`, `craft-showcase`។
+ទីតាំងថ្មីនៅក្នុង world 1800×1400 ដដែល; មិនបន្ថែម obstacles លើផ្លូវចាស់។
 
 ដើម្បីកែសន្ទនា កែ `pages` ក្នុង `dialogue.js`។ កុំប្ដូរ id ដោយគ្មានការកែ map និង progress ជាមួយគ្នា។
 ដើម្បីកែផែនទី កែ `INTERACTIONS` / `OBSTACLES` ក្នុង `map.js` និងទម្រង់ដែលគូរក្នុង Scene។
@@ -75,14 +218,26 @@ React និង Phaser បែងចែកការងារគ្នា៖
 
 ## ការរក្សាទុក និង lifecycle
 
-ប្រើ key តែមួយ៖ `pla-ori:khmer-village:v1`។ រក្សាទុកបេសកកម្ម វត្ថុ journal ទីតាំងតួអង្គ
-និងការកំណត់សំឡេង។ ទិន្នន័យកំណែខុស ឬខូចត្រូវបានបដិសេធ; ទិន្នន័យមិនស្របលំដាប់
-ត្រូវបានកែឱ្យស្របលំដាប់។ ទីតាំងមិនសុវត្ថិភាពត្រឡប់ទៅផ្ទះ។
+ប្រើ key ចាស់ដដែល៖ `pla-ori:khmer-village:v1` ប៉ុន្តែ payload ថ្មីជា **version 3**។
+រក្សាទុកបេសកកម្ម chapter, inventory, journal, collection, ទីតាំងតួអង្គ និងការកំណត់សំឡេង។
+`normalizeProgress()` ទទួល version 1, 2 និង 3។ Save ចាស់ពាក់កណ្ដាល Quest 1–4 រក្សា
+ដំណាក់កាល inventory, journal, position និង mute។ Save 4/4 នៅជំពូកទី 1 4/4 ដដែល
+ហើយអាចជ្រើសជំពូកទី 2។ Save v2 ដែលបាន Quest 8 អាចបន្តជំពូកទី 3 ដោយរក្សា Collection និងការកំណត់ចាស់។ Fields ថ្មីមាន defaults; ការអាន save មិនសរសេរជំនួសវាទេ។
+ការរក្សាទុកបន្ទាប់នឹងសរសេរ payload version 3។ កំណែផ្សេង/JSON ខូចត្រូវបានបដិសេធ;
+ទិន្នន័យមិនស្របលំដាប់ត្រូវបានកែឱ្យស្របលំដាប់។ ទីតាំងមិនសុវត្ថិភាពត្រឡប់ទៅផ្ទះ។
+
+រក្សាទុកក្រោយសកម្មភាពសំខាន់ៗ ពេល pause/unmount និងប្រហែលរាល់ 2 វិនាទីពេលទីតាំងផ្លាស់ប្ដូរ។
+មិនសរសេរ localStorage រាល់ frame។ Mini-game ដែលកំពុងធ្វើនៅតែក្នុង memory ពេល pause;
+resume បន្តពីជំហានដដែល។ Exit ឬ reload មិនផ្ដល់ quest ហើយសកម្មភាពនោះចាប់ផ្ដើមឡើងវិញ។
+Quest ដែលបានបញ្ជាក់បញ្ចប់ និង Collection ត្រូវបានរក្សា។
 Reset ត្រូវការបញ្ជាក់ក្នុងម៉ឺនុយ និងប៉ះពាល់តែ key នេះ។
 បើ localStorage ត្រូវបានបិទ ហ្គេមនៅលេងបាន ហើយ UI បង្ហាញថាមិនអាចរក្សាទុក។
 
 React បង្កើត Phaser ក្រោយ animation frame ដើម្បីការពារ StrictMode trial mount។
 ពេល unmount វាបិទ audio, observers, listeners និង game instance។
+ពេល resume សកម្មភាពដែលនៅ mounted ប៉ុន្តែបានលាក់ React ប្រើ animation frame ដើម្បីផ្ដល់
+keyboard focus ទៅប៊ូតុងក្នុង modal ដែលបង្ហាញវិញ។ Frame នេះត្រូវបាន cancel ពេល transition/unmount។
+ResizeObserver គ្រប់គ្រងទំហំដោយ Phaser Scale.NONE និងរំលងទំហំតូចជាង 2px ដើម្បីចៀសវាង WebGL target ទទេ។
 បាត់ focus ឬប្ដូរ tab នឹងផ្អាក និងត្រូវការបន្តដោយអ្នកលេង។
 មិនមាន backend, login, ការបង់ប្រាក់ ឬ leaderboard។
 
@@ -99,7 +254,17 @@ React បង្កើត Phaser ក្រោយ animation frame ដើម្ប�
 
 ## ប្រភពវប្បធម៌
 
-បានពិនិត្យថ្ងៃទី ២៤ តុលា ២០២៦។ អត្ថបទក្នុងហ្គេមសរសេរថ្មីដោយប្រើពាក្យទូទៅ និងខ្លី។
+ជំពូកទី 3៖ [`CULTURAL_SOURCES_CHAPTER3.md`](CULTURAL_SOURCES_CHAPTER3.md) កត់ប្រភព KCDI, MCFA និង AKP ដែលបានអាន ព្រមទាំងកម្រិតចូលប្រើ UNESCO។
+
+
+ជំពូកទី 2 មានកំណត់ត្រាលម្អិតក្នុង [`CULTURAL_SOURCES.md`](CULTURAL_SOURCES.md)
+ដែលបានផ្ទៀងផ្ទាត់ថ្ងៃទី ២៥ តុលា ២០២៦៖ CARDI/MAFF និង FAO សម្រាប់ស្រូវ,
+UNESCO និង V&A សម្រាប់ក្រមា/គោលការណ៍ខ្សែត្បាញ, AMS Khmer Civilization សម្រាប់អន្សមចេក,
+University of Cambodia និង Tourism Cambodia សម្រាប់សិប្បកម្មដីឥដ្ឋ។
+កំណត់ត្រាបែងចែកប្រភពដែលបានបើកអានពី search excerpts ឬទំព័រដែលបើកមិនបាន។
+មិនបានធ្វើ field interview; សកម្មភាពក្នុងហ្គេមមិនជំនួសការបង្រៀនជំនាញពេញលេញទេ។
+
+ប្រភពជំពូកទី 1 ខាងក្រោមបានពិនិត្យថ្ងៃទី ២៤ តុលា ២០២៦។ អត្ថបទក្នុងហ្គេមសរសេរថ្មីដោយប្រើពាក្យទូទៅ និងខ្លី។
 
 - **សំពះ** — [Ministry of Tourism: Chumreap Suor](https://mail.tourismcambodia.org/public/blog/about-cambodia/chumreap-suor).
   ប្រើព័ត៌មានអំពីការផ្គុំបាតដៃ និងការស្វាគមន៍ដោយគោរពពីអត្ថបទដែល search engine បាន index។
@@ -123,12 +288,45 @@ React បង្កើត Phaser ក្រោយ animation frame ដើម្ប�
 
 ## ការផ្ទៀងផ្ទាត់ និងកម្រិត
 
-បានពិនិត្យថ្ងៃទី ២៥ តុលា ២០២៦៖
+បានពិនិត្យថ្ងៃទី **២៦ តុលា ២០២៦**៖
 
-- `npm run lint` និង `npm run build` បានជោគជ័យ។
-- `node --test src/games/khmer-village/*.test.mjs`: 23 tests បានជោគជ័យ។
-  ពិនិត្យលំដាប់បេសកកម្ម ការពាររង្វាន់ស្ទួន save ខូច/មិនអាចប្រើបាន ការរក្សា mute
-  reset តែ key របស់ហ្គេមនេះ collision និងផ្លូវទៅដល់ interaction ទាំង 13 កន្លែង។
+- `npm run lint`: PASS, exit 0, គ្មាន diagnostics; `npm run build`: PASS, exit 0។
+- `node --test src/games/khmer-village/*.test.mjs`: **41/41 PASS**, គ្មាន failed/skipped/cancelled។
+  ពិនិត្យលំដាប់ Quest 1–8, chapter unlock/counts, រង្វាន់មិនស្ទួន, mini-game exit និងចម្លើយខុស,
+  migration ពី save v1 ពាក់កណ្ដាល និង 4/4, collection ក្រោយ reload, storage ខូច/បិទ,
+  mute/audio lifecycle, reset ដាច់ពីហ្គេមផ្សេង និងផ្លូវទៅដល់ interaction ទាំង **23** កន្លែង។
+- `node --test src/games/survival/*.test.mjs`: **35/35 PASS**, គ្មាន failed/skipped/cancelled។
+  ពិនិត្យ movement/combat, damage/invulnerability, pickups, caps, pause/restart, storage និង audio របស់ LAST SURVIVOR។
+- Browser បាន load save ជំពូកទី 1 4/4 និងជំពូកទី 2 0/4។ Quest 5 បានសាកចម្លើយខុស,
+  Enter ជ្រើសជំហាន, pause/resume រក្សា 1/5, exit ទុក quest 0/4, reload ពាក់កណ្ដាលទៅ 0/5,
+  ហើយបំពេញ 5 ជំហានបានជំពូកទី 2 1/4 និង journal 7 entries ក្នុង save សាកល្បង។
+- Quest 6 browser៖ សន្ទនា 3 ទំព័រ; ជ្រើសរង្វង់ខុសបានការណែនាំ; ជ្រើសពណ៌ខៀវ និង
+  + / □ / + តាម Enter បាន 3/3។ រក្សាក្រមាបានជំពូកទី 2 2/4 និង Collection ពណ៌ខៀវ 1/2។
+- Quest 7 browser៖ សន្ទនា 3 ទំព័រ; ជ្រើសសាច់ជ្រូកបានការពន្យល់ខុសពីអន្សមចេក;
+  ជ្រើសអង្ករដំណើប/ចេក/ដូង និងរៀបការវេច 5 ជំហាន។ ចែកនំបានជំពូកទី 2 3/4 និង journal 9 entries។
+- Viewport 390×844៖ mini-game modal អានបាន និងរមូរបាន; mobile quest list បង្ហាញទាំង 4 ជួរ
+  ដោយ Quest 5–6 បានបញ្ចប់, Quest 7 កំពុងធ្វើ និង Quest 8 មិនទាន់បើក នៅពេលសាកក្រោយ Quest 6។
+- Quest 8 browser៖ សន្ទនា 3 ទំព័រ; ជ្រើសក្អម និងចម្លើយ «ចម្អិន» ខុសបានតម្រុយ;
+  ជ្រើស «ដាក់ទឹក» និងលំនាំត្រីកោណ រួចដាក់ស្នាដៃបានជំពូកទី 2 4/4, Collection 2/2,
+  journal 10 entries និង ending ជំពូកទី 2។ បើក Collection ពី ending ឃើញក្រមាពណ៌ខៀវ និងក្អមត្រីកោណ។
+- Reload រក្សា Chapter 2 4/4, Collection 2/2 ជាក្រមាពណ៌ខៀវ/ក្អមត្រីកោណ, journal 10 entries,
+  mute និងទីតាំង។ Chapter selector ប្ដូរទៅជំពូកទី 1 4/4 ហើយត្រឡប់ជំពូកទី 2 នៅ 4/4។
+- Viewport 320×740៖ quest list មើលឃើញ និងគ្មាន horizontal overflow (`scrollWidth` 320)។
+  Viewport 844×390៖ controls នៅជាប់ផែនទី; ចុចព្រួញស្ដាំជាប់ 700 ms ធ្វើឱ្យដើរ ដោយ `scrollY` មិនផ្លាស់ប្ដូរ។
+- បានទៅ `craft-showcase`, អានសន្ទនា 2 ទំព័រ និងមើលឃើញក្រមា ក្អម និងនំនៅតុក្នុង Scene។
+- ចេញតាម `/games` មាន canvas 0; ត្រឡប់តាមទំព័រព័ត៌មាន និង Play Now មាន canvas 1 និង 4/4 ដដែល។
+  Console errors: `[]` ក្នុង walkthrough នេះ។
+- LAST SURVIVOR browser smoke test៖ `/play/last-survivor` ចាប់ផ្ដើមបាន ដើរ WASD និងបាញ់ស្វ័យប្រវត្តិ;
+  6 វិនាទីបាន 2 kills/90 score ហើយ pause ដំណើរការ។ មិនបានលេងរហូតដល់ game over ក្នុងការសាកថ្មីនេះទេ។
+- ការសាកថ្មីប្រើ `http://127.0.0.1:5175` ដាច់ពី save របស់អ្នកនៅ port 5173។
+- ក្រោយកែ focus បានលេង Quest 1–4 ថ្មីពី 0/4 នៅ `http://localhost:5175`៖ សំពះ, តាំងក្រមា/សំពត់,
+  ប្រមូល/ប្រគល់វត្ថុ 3 មុខ និងកន្សែងដោយ keyboard 3/6/2 រហូតដល់ ending 4/4។ ចុចបន្តជំពូកទី 2,
+  ជួបកសិករ និងពិនិត្យតាំងស្រូវ/អង្កររួចអាចចាប់ផ្ដើម Quest 5។ Hostname នេះមាន save ដាច់ពី `127.0.0.1`។
+- Focus retest PASS៖ Quest 5 ធ្វើ 1/5 → pause → resume រក្សាជំហាន និង focus នៅប៊ូតុងផ្អាកក្នុង modal។
+  Tab ទៅប៊ូតុងបិទក្នុង modal ដដែល; Retry ត្រឡប់ 0/5 ដោយមិនផ្ដល់ quest ឬរង្វាន់។
+
+កំណត់ត្រា browser ជំពូកទី 1 ពីថ្ងៃទី **២៥ តុលា ២០២៦** (រក្សាទុកជាលទ្ធផលជុំមុន)៖
+
 - Browser walkthrough ចាប់ពី 0/4 រហូតដល់ ending 4/4 បានជោគជ័យ៖
   សំពះ → តាំងក្រមា/សំពត់ និងសំណួរ → ប្រមូល/ប្រគល់វត្ថុទាំងបី → កន្សែង 3 ជុំ។
   បានសាកចម្លើយខុស និងសាកឡើងវិញ, WASD/ព្រួញ, keyboard 1–6 និងការជ្រើសតាមប៊ូតុង។
@@ -143,13 +341,31 @@ React បង្កើត Phaser ក្រោយ animation frame ដើម្ប�
   ដើម្បីមិនប៉ះពាល់ save ដែលមានស្រាប់នៅ port 5173។ Port ឬ hostname ខុសគ្នាមាន save ផ្សេងគ្នា។
 
 Build នៅមាន warning ដែលមានស្រាប់៖ Google Fonts `@import` នៅ `src/index.css:54`
-មិននៅមុន CSS ផ្សេងទៀត និង shared Phaser chunk ធំជាង 500 kB។
+មិននៅមុន CSS ផ្សេងទៀត និង shared Phaser chunk ប្រហែល 1,197 kB ធំជាង 500 kB។
+Build ថ្មីក៏បង្ហាញ plugin timing advisory; command នៅបញ្ចប់ដោយ exit 0។
 មិនមានការកែ dependency ឬបន្ថែម font ពី network សម្រាប់ហ្គេមនេះ។
 
 មិនទាន់បានសាកល្បង multi-touch លើទូរសព្ទពិត ឬវាស់ performance លើឧបករណ៍ខ្សោយទេ។
 Viewport និង pointer testing មិនជំនួសការសាកល្បងលើ Android/iOS ពិតទេ។
 Auto-pause ពេល tab បាត់ visibility បានអនុវត្តក្នុងកូដ ប៉ុន្តែមិនបានបង្ខំ visibility change
-ក្នុង browser automation នេះ ដូច្នេះត្រូវសាកដោយប្ដូរ tab ពេលលេង និងពេលនៅជុំកន្សែងទី 2។
+ពិតក្នុង browser automation នេះ។ ការបើក background tab តាម tool មិនបានបង្កើត `visibilitychange`
+ដូច្នេះត្រូវសាកដោយប្ដូរ tab ផ្ទាល់ពេលដើរ និងពេលនៅក្នុង mini-game ហើយ resume ដោយអ្នកលេង។
 សំឡេងមាន unit tests និងការរក្សា mute ត្រូវបានសាកក្នុង browser; គុណភាពសំឡេងត្រូវស្ដាប់លើឧបករណ៍ពិត។
-រយៈពេល ១០–១៥ នាទី និងការយល់របស់អ្នកចាប់ផ្ដើមត្រូវការសាកល្បងជាមួយអ្នកលេងពិត។
+រយៈពេលលេងជំពូកទាំងបី និងការយល់របស់អ្នកចាប់ផ្ដើមត្រូវការសាកល្បងជាមួយអ្នកលេងពិត។
 ក្រោយកែ logic សូមរត់ build/lint/tests និងដើរតាមបេសកកម្មម្តងទៀត។
+
+## លទ្ធផលជំពូកទី 3 — ២៧ តុលា ២០២៦
+
+Quest 9–12 បានអនុវត្ត និងលេងចប់ក្នុង browser ពី save ចាស់ 8 Quest។
+
+- Village tests **56/56 PASS**, survival tests **35/35 PASS**, lint/build **PASS**។
+- Browser៖ ចម្លើយខុស, Retry, Exit, keyboard, pause/resume, reload ពាក់កណ្ដាល និងក្រោយបញ្ចប់បានសាក។
+- Save ក្រោយ reload មាន 4/4 ទាំង 3 ជំពូក និង Journal ថ្មី 4 entries; Collection និង mute ចាស់នៅដដែល។
+- បន្ថែម 5 interactions: `musician`, `dance-guide`, `storyteller`, `boat-guide`, `heritage-showcase`។ Map tests ផ្ទៀងផ្ទាត់ទាំង 28 កន្លែង។
+- កែ keyboard focus នៅពេលទៅដល់គែមទូក; focus បន្តនៅ «អុំរួមគ្នា»។
+- កែ resize ownership ដើម្បីចៀសវាង WebGL framebuffer ទទេ។ Browser ថ្មីក្រោយកែមាន errors 0 ពេលប្ដូរ 4 viewport និងចេញចូល route។ Canvas 0 ពេលចេញ, 1 ពេលត្រឡប់។
+- Viewport/pointer tests នៅ 1280×900, 390×844, 320×740, 844×390; គ្មាន horizontal overflow។
+
+ការកំណត់លើឧបករណ៍ពិត និង visibility ខាងលើនៅតែអនុវត្ត។ លទ្ធផល 41 tests និង 23 interactions
+នៅផ្នែកជុំមុនជាប្រវត្តិ; ចំនួនបច្ចុប្បន្នគឺ 56 tests និង 28 interactions។
+មើលកំណត់ត្រាលម្អិតក្នុង [`GAME_PROGRESS.md`](../../../GAME_PROGRESS.md)។
