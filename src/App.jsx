@@ -4,12 +4,18 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import AppHome from './AppHome'
 import Games from './pages/Games'
 import GameDetails from './pages/GameDetails'
+import { readLanguage } from './games/khmer-village/languagePreference.js'
 
 const SurvivalGame = lazy(() => import('./games/SurvivalGame'))
 const CambodiaGame = lazy(() => import('./games/CambodiaGame'))
 const MonsoonPost = lazy(() => import('./games/MonsoonPost'))
 const Emberwake = lazy(() => import('./games/Emberwake'))
 const KhmerVillage = lazy(() => import('./games/KhmerVillage'))
+
+function VillageLoading() {
+  const language = readLanguage()
+  return <main lang={language} role="status" style={{ padding: '48px', color: '#f5f2ff' }}>{language === 'km' ? 'កំពុងរៀបចំភូមិ…' : 'Preparing the village…'}</main>
+}
 
 export default function App() {
   return (
@@ -23,7 +29,7 @@ export default function App() {
         <Route
           path="/play/khmer-village"
           element={
-            <Suspense fallback={<main lang="km" role="status" style={{ padding: '48px', color: '#f5f2ff' }}>កំពុងរៀបចំភូមិ…</main>}>
+            <Suspense fallback={<VillageLoading />}>
               <KhmerVillage />
             </Suspense>
           }

@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { normalizeLanguage } from './language.js'
 import { DEFAULT_APPEARANCE, getAppearancePalette } from './profile.js'
 import { WORLD, SPAWN, INTERACTIONS, PALMS, safePosition, movePosition, findNearby, zoneAt } from './map.js'
 
@@ -17,6 +18,7 @@ export default class VillageScene extends Phaser.Scene {
   constructor() { super('KhmerVillageScene') }
 
   create() {
+    this.language = 'en'
     this.position = { ...SPAWN }
     this.velocity = { x: 0, y: 0 }
     this.virtualInput = { x: 0, y: 0 }
@@ -684,7 +686,13 @@ export default class VillageScene extends Phaser.Scene {
 
   onCommand(command) {
     if (!command || typeof command !== 'object') return
-    if (command.type === 'move') {
+    if (command.type === 'language') {
+      this.language = normalizeLanguage(command.language)
+      for (const { label, entry } of this.markers.values()) {
+        label.setText(this.language === 'km' ? entry.name : LABELS[entry.id])
+        label.setStyle({ fontFamily: this.language === 'km' ? '"Noto Sans Khmer", "Khmer OS", sans-serif' : 'Arial, sans-serif', fontSize: this.language === 'km' ? '12px' : '10px' })
+      }
+    } else if (command.type === 'move') {
       if (!this.blocked) this.virtualInput = { x: Number.isFinite(command.x) ? Phaser.Math.Clamp(command.x, -1, 1) : 0, y: Number.isFinite(command.y) ? Phaser.Math.Clamp(command.y, -1, 1) : 0 }
     } else if (command.type === 'block') {
       this.blocked = command.blocked !== false

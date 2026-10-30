@@ -1,0 +1,14 @@
+.village-page[lang="en"] { font-family: 'DM Sans', Arial, sans-serif; line-height: 1.65; }
+.village-page[lang="en"] .village-heading h1 { line-height: 1.3; }
+.village-language-selector { position: relative; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.village-language-selector select { min-height: 44px; max-width: 110px; padding: 6px; border: 1px solid currentColor; border-radius: 5px; background: transparent; color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+.village-language-selector option { background: #faf5e9; color: #263e33; }
+.village-language-selector select:focus-visible { outline: 3px solid #b27921; outline-offset: 3px; }
+.village-language-warning { position: absolute; z-index: 5; top: 100%; right: 0; width: min(260px, 70vw); padding: 8px; border-radius: 5px; background: #f5e7bb; color: #604d23; font-size: 11px; }
+.village-toolbar > div { flex-wrap: wrap; }
+@media (max-width: 480px) {
+  .village-language-selector { gap: 2px; }
+  .village-language-selector > svg { display: none; }
+  .village-language-selector select { max-width: 92px; }
+  .village-modal-tools { gap: 4px; }
+}

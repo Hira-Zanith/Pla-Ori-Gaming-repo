@@ -1,3 +1,4 @@
+import { useVillageLanguage } from './languageContext.js'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, ChevronRight, RotateCcw } from 'lucide-react'
 import { createHeritageActivity, HERITAGE_QUESTS, heritageReducer, INSTRUMENTS, LANE_NAMES, PERFORMANCE_ROLES, PERFORMERS, PLAY_METHODS, RIVER_GATES, STORY_PANELS, toHeritageResult } from './heritageActivities.js'
@@ -5,7 +6,8 @@ import './ChapterActivities.css'
 import './HeritageActivities.css'
 
 function InstrumentArt({ id, label }) {
-  return <svg className="heritage-instrument" viewBox="0 0 300 160" role="img" aria-label={`រូបគំរូ${label}`}>
+  const { localize } = useVillageLanguage()
+  return localize(<svg className="heritage-instrument" viewBox="0 0 300 160" role="img" aria-label={`រូបគំរូ${label}`}>
     <ellipse cx="150" cy="140" rx="115" ry="10" fill="#d8d5b9" />
     {id === 'roneat' && <>
       <path d="M25 60 Q150 140 275 60 L257 115 Q150 163 43 115Z" fill="#9c6b49" stroke="#694d34" strokeWidth="4" />
@@ -22,11 +24,12 @@ function InstrumentArt({ id, label }) {
       <path d="M115 72 Q150 20 188 72" fill="none" stroke="#8c6043" strokeWidth="4" />
       {[100, 200].map(x => <g key={x}><ellipse cx={x} cy="96" rx="49" ry="22" fill="#c8a350" stroke="#806636" strokeWidth="3" /><ellipse cx={x} cy="88" rx="27" ry="23" fill="#e3c777" stroke="#a68540" strokeWidth="3" /><circle cx={x} cy="77" r="5" fill="#795637" /></g>)}
     </>}
-  </svg>
+  </svg>)
 }
 
 function StageArt({ roles }) {
-  return <svg className="heritage-stage-art" viewBox="0 0 420 150" role="img" aria-label={`ឆាកគំរូ មានតួនាទីត្រឹមត្រូវ ${Object.keys(roles).length} ក្នុង 3`}>
+  const { localize } = useVillageLanguage()
+  return localize(<svg className="heritage-stage-art" viewBox="0 0 420 150" role="img" aria-label={`ឆាកគំរូ មានតួនាទីត្រឹមត្រូវ ${Object.keys(roles).length} ក្នុង 3`}>
     <path d="M15 15 H405 V136 H15Z" fill="#e5dcc0" /><path d="M15 15 Q80 70 50 110 H15Z M405 15 Q340 70 370 110 H405Z" fill="#57735b" />
     <path d="M20 130 H400" stroke="#856144" strokeWidth="15" />
     {PERFORMANCE_ROLES.map((item, index) => <g key={item.id} transform={`translate(${105 + index * 105} 0)`} opacity={roles[item.id] ? 1 : .25}>
@@ -34,11 +37,12 @@ function StageArt({ roles }) {
       <path d="M-8 108 V126 M8 108 V126" stroke="#574c3b" strokeWidth="7" /><path d={index === 0 ? 'M-12 78 L-30 62 M12 78 L30 62' : 'M-12 78 L-25 95 M12 78 L25 95'} fill="none" stroke="#ad7955" strokeWidth="7" />
       {index === 2 && <rect x="-30" y="93" width="60" height="13" rx="4" fill="#c09b60" />}
     </g>)}
-  </svg>
+  </svg>)
 }
 
 function StoryArt({ hero, phase }) {
-  return <svg className="heritage-shadow-art" viewBox="0 0 360 170" role="img" aria-label={`គំនូរស្រមោលប្រឌិត៖ ${hero === 'bird' ? 'បក្សី' : 'ឆ្មា'} · ${STORY_PANELS[phase]?.label || 'ត្រៀមនិទាន'}`}>
+  const { localize } = useVillageLanguage()
+  return localize(<svg className="heritage-shadow-art" viewBox="0 0 360 170" role="img" aria-label={`គំនូរស្រមោលប្រឌិត៖ ${hero === 'bird' ? 'បក្សី' : 'ឆ្មា'} · ${STORY_PANELS[phase]?.label || 'ត្រៀមនិទាន'}`}>
     <rect x="5" y="5" width="350" height="160" rx="9" fill="#f2dfaa" stroke="#806449" strokeWidth="10" />
     <path d="M25 142 Q170 128 335 142" fill="none" stroke="#47544a" strokeWidth="7" />
     <path d="M270 140 V64 M270 91 L244 75 M270 82 L293 60" stroke="#3d5044" strokeWidth="12" />
@@ -48,12 +52,13 @@ function StoryArt({ hero, phase }) {
     </g>
     {phase >= 1 && [35, 70, 110, 150, 190].map(x => <path key={x} d={`M${x} 30 l-7 16 M${x + 15} 68 l-7 16`} stroke="#6b7770" strokeWidth="3" />)}
     {phase === 2 && <g fill="#3d5044"><circle cx="300" cy="107" r="9" /><path d="M291 118 H309 V142 H291Z M292 121 L276 111Z" /></g>}
-  </svg>
+  </svg>)
 }
 
 function BoatArt({ lane, route }) {
+  const { localize } = useVillageLanguage()
   const target = RIVER_GATES[route.length]
-  return <div className="heritage-river" role="img" aria-label={`ទូកនៅ${LANE_NAMES[lane]}។ ${target === undefined ? 'បានដល់ទីជួបជុំ' : `គោលដៅបន្ទាប់នៅ${LANE_NAMES[target]}`}។`}>
+  return localize(<div className="heritage-river" role="img" aria-label={`ទូកនៅ${LANE_NAMES[lane]}។ ${target === undefined ? 'បានដល់ទីជួបជុំ' : `គោលដៅបន្ទាប់នៅ${LANE_NAMES[target]}`}។`}>
     <div className="heritage-gates">{LANE_NAMES.map((name, index) => <span key={name} className={index === target ? 'is-target' : ''}>{index === target ? '↓ ' : ''}{name}</span>)}</div>
     <svg viewBox="0 0 360 150" aria-hidden="true">
       <path d="M120 5 V145 M240 5 V145" stroke="#bad1c5" strokeWidth="2" strokeDasharray="7 8" />
@@ -63,10 +68,11 @@ function BoatArt({ lane, route }) {
         {[-25, 0, 25].map(y => <g key={y}><circle cx="0" cy={y} r="10" fill="#395b4a" /><path d={`M-6 ${y} L-42 ${y + 15} M6 ${y} L42 ${y + 15}`} stroke="#f3d49b" strokeWidth="4" /></g>)}
       </g>
     </svg>
-  </div>
+  </div>)
 }
 
 export default function HeritageActivities({ kind, onComplete, onClose, onPause, replay = false, Modal }) {
+  const { localize } = useVillageLanguage()
   const [state, dispatch] = useReducer(heritageReducer, kind, createHeritageActivity)
   const [example, setExample] = useState(true)
   const panel = useRef(null)
@@ -84,7 +90,7 @@ export default function HeritageActivities({ kind, onComplete, onClose, onPause,
     rowButton.current?.focus({ preventScroll: true })
   }
   const instrument = INSTRUMENTS[state.matches.length]
-  return <Modal title={HERITAGE_QUESTS.find(item => item.id === kind)?.title} label="ជំពូកទី 3 · សកម្មភាពកែសម្រួលសម្រាប់សិក្សា" onClose={exit} onPause={onPause} wide>
+  return localize(<Modal title={HERITAGE_QUESTS.find(item => item.id === kind)?.title} label="ជំពូកទី 3 · សកម្មភាពកែសម្រួលសម្រាប់សិក្សា" onClose={exit} onPause={onPause} wide>
     <div className="village-chapter-activity" ref={panel}>
       {replay && <p className="village-activity-note">លេងម្ដងទៀត៖ បេសកកម្ម និងស្នាដៃដើមនៅដដែល។ ចាកចេញមុនបញ្ចប់មិនកត់ត្រា Replay ទេ។</p>}
       <p className="village-activity-note">ប្រើ Mouse ឬ Tab / Enter និងប៊ូតុងទូរសព្ទ។ មិនកំណត់ពេល។ ចាកចេញមុនបញ្ចប់មិនផ្តល់ Quest ទេ។</p>
@@ -122,5 +128,5 @@ export default function HeritageActivities({ kind, onComplete, onClose, onPause,
       {result && <button className="village-primary village-activity-complete" onClick={() => onComplete(kind, result)}>{replay ? 'បញ្ចប់ការលេងម្ដងទៀត' : kind === 'water-festival' ? 'ចូលរួមជួបជុំជាមួយភូមិ' : 'រក្សាកំណត់ត្រាចំណេះដឹង'}<ChevronRight size={17} /></button>}
       <div className="village-activity-footer"><button className="village-text-button" onClick={() => dispatch({ type: 'reset' })}><RotateCcw size={15} />សាកសកម្មភាពនេះឡើងវិញ</button><button className="village-text-button" onClick={exit}>ចាកចេញពីសកម្មភាព</button></div>
     </div>
-  </Modal>
+  </Modal>)
 }

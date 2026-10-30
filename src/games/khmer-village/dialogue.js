@@ -57,9 +57,10 @@ export function getDialogue(state, id) {
   const chapterTwo = chapterTwoDialogue(state, id)
   if (chapterTwo) return chapterTwo
   const completed = quest => state.completed.includes(quest)
-  if (completed('scarf') && ['elder', 'seller', 'organizer', 'child'].includes(id)) {
+  const finishedQuest = { elder: 'greeting', seller: 'textiles', organizer: 'preparation', child: 'scarf' }
+  if (completed(finishedQuest[id])) {
     const names = { elder: 'លោកតា សុខ', seller: 'អ្នកស្រី មាលា', organizer: 'បង ចន្ទ', child: 'ដារ៉ា' }
-    return conversation(names[id], ['សូមស្វាគមន៍ត្រឡប់មកវិញ! អរគុណដែលបានរៀន និងជួយរៀបចំភូមិជាមួយយើង។', 'កំណត់ត្រារបស់អ្នកនៅក្នុងសៀវភៅចំណេះដឹង។ បើចង់សាកសកម្មភាពដែលបានបញ្ចប់ សូមជ្រើស «លេងសកម្មភាពម្ដងទៀត» ក្នុងម៉ឺនុយផ្អាក។'])
+    return conversation(names[id], ['សូមស្វាគមន៍ត្រឡប់មកវិញ! អរគុណដែលបានចំណាយពេល និងរៀនជាមួយអ្នកភូមិ។', 'កំណត់ត្រារបស់អ្នកនៅក្នុងសៀវភៅចំណេះដឹង។ បើចង់សាកសកម្មភាពដែលបានបញ្ចប់ សូមជ្រើស «លេងសកម្មភាពម្ដងទៀត» ក្នុងម៉ឺនុយផ្អាក។'])
   }
   if (id === 'elder') {
     if (!completed('greeting')) return conversation('លោកតា សុខ', [

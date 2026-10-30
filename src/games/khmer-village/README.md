@@ -1,5 +1,146 @@
 # ដំណើរផ្សងព្រេងភូមិខ្មែរ
 
+## English និងខ្មែរ — ៣០ តុលា ២០២៦
+
+### របៀបប្រើ
+
+- ភាសាលំនាំដើមគឺ **English**។ ជ្រើស **English / ខ្មែរ** នៅ Toolbar ឬខាងលើ Dialog/ម៉ឺនុយ;
+  ជម្រើសនៅក្នុង Fullscreen wrapper ហើយអាចប្រើពេល Dialogue, Pause ឬ Mini-game កំពុងបើក។
+- អត្ថបទ UI, Quest, Dialogue, Journal, Collection, Replay និងស្លាកផែនទីប្ដូរភ្លាមៗ។
+  ការប្ដូរភាសារក្សាទីតាំងតួអង្គ ទំព័រសន្ទនា និងជំហាន Mini-game។
+- Key ភាសាគឺ `pla-ori:khmer-village:language` ដែលផ្ទុកតែ `en` ឬ `km`។ មិនបញ្ចូលវាទៅ Save ហ្គេមទេ;
+  Save key, version 3 និង Quest ទាំង 12 ដដែល។ Reload ប្រើភាសាដែលបានរក្សាទុក។
+- Missing/invalid language ឬ storage អានមិនបានត្រឡប់ទៅ English។ បើសរសេរមិនបាន មានសារជូនដំណឹង
+  ហើយភាសាដែលជ្រើសនៅប្រើបានក្នុង session បច្ចុប្បន្ន។ Reset ហ្គេមមិនលុបជម្រើសភាសា។
+- មុខងារពីរភាសានេះអនុវត្តតែ Khmer Village Adventure; មិនប្ដូរភាសាវេបសាយ ឬហ្គេមផ្សេងទេ។
+
+### រចនាសម្ព័ន្ធសម្រាប់រៀនកូដ
+
+- `language.js`៖ default/allowlist, អាន/សរសេរ storage ដោយមាន fallback និងបកប្រែអត្ថបទសម្រាប់បង្ហាញ។
+- `locales/*.en.js`៖ បកប្រែពីអត្ថបទខ្មែរដែលបានសរសេរទុក ទៅ English។ ប្រយោគដែលមានចំនួន ឬឈ្មោះ
+  មាន variants ដើម្បីរក្សាលំដាប់ពាក្យ English។ Quest IDs និងទិន្នន័យ Save មិនត្រូវបានបកប្រែ។
+- `VillageLanguageProvider.jsx`, `languageContext.js`, `LanguageSelector.jsx`, `Language.css`៖ context និងជម្រើសភាសា។
+- `localizeTree.js` បកប្រែ text/accessible labels នៅ React render boundary ដោយរក្សា element types,
+  keys, refs និង handlers។ មិនកែ DOM ក្រោយ render ហើយមិន remount Mini-game ពេលប្ដូរភាសា។
+  Component ដែលបង្កើតអត្ថបទថ្មីត្រូវប្រើ `useVillageLanguage()` និង `localize(...)` លើ JSX របស់វា;
+  អ្នកបន្ថែមអត្ថបទបង្ហាញត្រូវបន្ថែម English catalog និងសាកប្រយោគដែលមាន values ផង។
+- `VillageScene.js` ទទួល `language` command ហើយប្ដូរស្លាក Text ដែលមានស្រាប់។ មិនបង្កើត Phaser instance ថ្មី
+  និងមិនប្ដូរ world coordinates, collision ឬ camera bounds។
+
+### លទ្ធផលផ្ទៀងផ្ទាត់
+
+- Build/Lint **PASS**; tests **203/203 PASS**: Village 99 (ភាសាថ្មី 10), LAST SURVIVOR 35 និងហ្គេមផ្សេង 69។
+  Tests ភាសាពិនិត្យ default, invalid/unavailable storage, key ដាច់ពី Save, អត្ថបទបកប្រែ និង React tree identity។
+  Warnings ចាស់ CSS `@import` និង Phaser chunk ធំនៅមាន។
+- Browser QA លើ port 5177៖ បើកដំបូង English, ជ្រើសខ្មែរ → Reload រក្សាខ្មែរ។ Mini-game ស្រូវរក្សា 1/5
+  ហើយបន្តទៅ 2/5 ក្រោយប្ដូរភាសា និង Pause/Resume; NPC dialogue រក្សាទំព័រ 2/2។ Journal 17 បង្ហាញ English។
+- Native Fullscreen ពិតបានផ្ទៀងផ្ទាត់ដោយ `:fullscreen`; CSS fallback បានសាកដាច់ដោយឡែក។
+  Language selector នៅប្រើបាន ហើយ Tab focus នៅក្នុង dialog។ Keyboard W/D ធ្វើឱ្យតួអង្គដើរ; canvas 1។
+- Viewport 390×844 និង 844×390 មិនមាន horizontal overflow។ ការសាកនេះមិនជំនួស Android/iOS ពិត,
+  multi-touch, notch ឬ browser គ្រប់ប្រភេទទេ។
+
+## តួអង្គ សមិទ្ធផល និង Replay — ២៨ តុលា ២០២៦
+
+ការអាប់ដេតនេះរក្សា Quest 12 និង Save v3 ដើម។ មិនមាន dependency ថ្មី។
+
+### របៀបប្រើ
+
+1. ពី Start ឬចុច Escape/Pause ពេលលេង → **តួអង្គរបស់ខ្ញុំ**។ ជ្រើសសក់ខ្លី/សក់ចង និងពណ៌អាវ/ក្រមា។
+   Preview គ្រាន់តែជាជម្រើសកំពុងកែ។ **រក្សាទុក** អនុវត្តក្នុង Phaser និង Save; **បោះបង់** ទុករូបរាងចាស់។
+2. បើក **សមិទ្ធផល** ដើម្បីមើលលក្ខខណ្ឌ/វឌ្ឍនភាព និងពណ៌រង្វាន់។ មាន 6៖ ជំពូក 1/2/3,
+   Quest ទាំង 12, Journal ទាំង 17 និង Replay ទាំង 11។ Journal រួមមានទីតាំងស្រែ/ផ្ទះ/ស្រះ/វត្តសម្រាប់រុករក។
+3. បើក **លេងសកម្មភាពម្ដងទៀត**។ Quest ពាក់ព័ន្ធត្រូវបានបញ្ចប់សិន។ ជ្រើសសកម្មភាព → លេង → បញ្ចប់។
+   Retry ចាប់ផ្ដើមតែសកម្មភាពនោះ; Exit ពាក់កណ្ដាលមិនកត់ថាបញ្ចប់។ មិនកំណត់ពេល។
+   បើកំពុង Pause Mini-game មួយ ត្រូវបញ្ចប់ ឬចាកចេញពីវាសិន មុនជ្រើស Replay ផ្សេង។
+4. ក្រោយ Quest 12 អាចបន្តរុករក, Replay, មើលសមិទ្ធផល ឬត្រឡប់ទំព័រដើម។ Journal/Collection នៅមើលបាន។
+5. WASD/ព្រួញ ដើរ; E/Space សន្ទនា; Escape ផ្អាក; Tab/Enter ប្រើម៉ឺនុយ។ មានប៊ូតុងចលនាសម្រាប់ Touch។
+   ម៉ឺនុយថ្មីប្រើ Fullscreen/CSS fallback ដដែល។ ចេញ Fullscreen តាមប៊ូតុង ឬ Escape;
+   CSS **ពង្រីកផ្ទៃលេង** អាចនៅមាន Browser Toolbar។
+
+### រចនាសម្ព័ន្ធសម្រាប់រៀនកូដ
+
+- `profile.js`៖ allowlists សម្លៀកបំពាក់/ពណ៌ និង Replay IDs។
+- `progress.js`៖ Save defaults, validation, `getAchievements`, actions `appearance` និង `replay-complete`។
+- `CharacterCustomization.jsx/.css`៖ draft ក្នុង React, SVG Preview និង Save/Cancel។
+- `VillageScene.js`៖ ទទួល appearance តាម progress command, ប្ដូរ texture 3 frames ហើយលុប frames ចាស់។
+  មិនកែ movement, collision, position ឬ world bounds។
+- `ProgressMenus.jsx/.css`៖ សមិទ្ធផល និងបញ្ជី Replay ដែលបង្ហាញលក្ខខណ្ឌបើក។
+- `LearningActivity.jsx`, `ChapterActivities.jsx`, `HeritageActivities.jsx`៖ Mini-games ដដែលទាំង Quest/Replay។
+- `KhmerVillage.jsx`, `ProfileFlow.css`៖ mode/menu return, ephemeral Replay session, notice តែមួយ និង focus។
+- `dialogue.js`, `heritageDialogue.js`៖ NPC ទទួលស្គាល់សកម្មភាពដែលបានបញ្ចប់។
+
+លំហូរ៖ React Save → `applyAction` validate → localStorage → command ទៅ Phaser។
+សកម្មភាព Replay បញ្ចប់ផ្ញើ `replay-complete`; វាមិនផ្ញើ Quest action ហើយមិនកែ Collection ទេ។
+
+### ភាពឆបគ្នារបស់ Save
+
+Key នៅតែ `pla-ori:khmer-village:v1`, payload version **3**។ បន្ថែម៖
+
+```js
+appearance: { style: 'short-hair', shirt: 'cream', scarf: 'red' },
+replays: [] // unique IDs of successfully completed replay sessions
+```
+
+Save v1/v2/v3 ដែលខ្វះ fields ទាំងនេះនៅតែ valid។ អាន Save មិនសរសេរឡើងវិញភ្លាមៗ។
+ការរក្សាទុកធម្មតាបន្ទាប់នឹងបញ្ចូល defaults។ IDs មិនស្គាល់/ពណ៌រង្វាន់មិនទាន់បើកត្រូវបានដោះស្រាយ។
+រូបរាងអាចរក្សាទុកមុនចុច Start។ សមិទ្ធផលគណនាពីទិន្នន័យដើម ដូច្នេះមិនមាន timestamp ក្លែងក្លាយ
+ឬ notification ច្រើនពេល Load។ កំណែចាស់មិនមាន Replay records ដូច្នេះវាមិនសន្មត់ថាធ្លាប់ Replay ទេ។
+Reset ដែលអ្នកបញ្ជាក់ប៉ះតែ key ហ្គេមនេះ; គ្មាន `localStorage.clear()`។
+
+### QA ដាច់ពី Save របស់អ្នក
+
+សម្រាប់អ្នកអភិវឌ្ឍ៖
+
+```powershell
+npm run dev -- --host 127.0.0.1 --port 5177 --strictPort
+```
+
+បើក `http://127.0.0.1:5177/tests/khmer-village-fixture.html`។ ទំព័រសាកនេះដំណើរការតែ Vite dev
+លើ `127.0.0.1` port 5176 ឬ 5177។ ជ្រើស port ដែលខុសពីការលេងរបស់អ្នក។ វាមិនសរសេរលើ Save
+ដែលមិនមាន marker របស់ fixture ហើយមិនចូលក្នុង production build។
+មាន fixtures ថ្មី, legacy 12 Quest ខ្វះ fields ថ្មី, ជិតបញ្ចប់ Replay និងមុន Quest 12។
+ប៊ូតុង Inspect អានតែ Save សាកល្បងដែលមាន marker។ កុំប្ដូរ origin របស់ Save ពិតដើម្បីសាក fixtures។
+
+### លទ្ធផល Update នេះ
+
+- Build/Lint PASS; tests **193/193 PASS**, Khmer Village 89 (ថ្មី 20), LAST SURVIVOR 35, ហ្គេមផ្សេង 69។
+- Tests គ្របដណ្ដប់ legacy migration/defaults, appearance allowlist/locked rewards, eligible achievements,
+  validation/isolation/dedup សម្រាប់ Replay 11, និង NPC ក្រោយបញ្ចប់។ Storage unavailable/corrupt tests ចាស់នៅជាប់។
+- Browser សាក Save ថ្មី, Save/Reload/Cancel រូបរាង និងពណ៌រង្វាន់; legacy 12 Quest/17 Journal បើក 5/6
+  សមិទ្ធផលដោយ notices 0។ Fixture ដែលខ្វះ Replay ចុងក្រោយបាន Unlock 6/6; លេងដដែលម្ដងទៀត notices 0។
+- Replay ស្វាគមន៍/ក្រមា បានបញ្ចប់; Retry, Pause → Customization → Cancel → Resume រក្សា state។
+  ចាកចេញពីស្រមោលនៅ 1/3 មិនកត់ Replay។ Save នៅ Quest 12, Journal 17, Collection indigo/jar/triangles,
+  position និង mute ដើម; បន្ថែមតែ replay IDs ដែលបានបញ្ចប់។
+- Native Fullscreen ពិតបានសាកលើ wrapper 1536×864 និង CSS fallback ដាច់ដោយឡែក។ ស្រមោលនៅ 1/3
+  ដដែលក្រោយ Escape; weaving នៅ 1/3 ក្រោយចេញ fallback។ ម៉ឺនុយថ្មីនៅក្នុង wrapper។
+- Mobile viewport 390×844 និង 844×390 មិនមាន horizontal overflow។ ប៊ូតុងចលនាត្រូវបានសាកដោយ held pointer
+  និង Keyboard/Enter បានសាក។ នេះជា viewport/pointer simulation មិនមែនទូរសព្ទពិត។
+- Quest 12 តាម Dialogue/Mini-game ទូកពិតបើក Ending; Replay/Achievements ត្រឡប់ Ending បាន និង NPC ស្វាគមន៍។
+- ចេញទៅ `/games` ទាំង native/fallback៖ canvas 0, fullscreen ចប់ និង scroll styles ស្ដារ។
+  ត្រឡប់តាមកាត → Play Now → Continue មាន canvas 1។
+- LAST SURVIVOR smoke៖ Play, movement, auto-fire, Pause; 16s / 9 kills / 295 score។ Console errors 0 ក្នុងផ្ទាំងចុងក្រោយ។
+- Warnings ចាស់៖ Google Fonts @import នៅ index.css:54, Phaser chunk ~1,197 kB និង plugin timing advisory។
+
+នៅត្រូវសាក Android/iOS ពិត, multi-touch, notch និង browser ផ្សេង។ Native rejection/missing API
+ផ្ទៀងផ្ទាត់ដោយ mock tests; មិនបានបង្ខំ browser ពិតឱ្យ reject។ មិនបានវាស់ heap/listener count ក្នុង browser;
+cleanup ត្រូវបានពិនិត្យតាមកូដ និងការចេញចូល Route។
+
+### Browser QA បន្ថែម — ២៩ តុលា ២០២៦
+
+- លេង Replay ទាំង **11/11** ចប់តាម UI ពិត ចាប់ពី legacy fixture ដែលគ្មាន Replay records លើ port 5177។
+  មិនបានបញ្ចូលលទ្ធផល Replay តាម console ឬកែ runtime state ទេ។
+- សាកចម្លើយខុសក្នុង Textiles, កន្សែង 3 ជុំ, ស្រូវ 5 ជំហាន, Weaving, គ្រឿង/ជំហានអន្សម,
+  Pottery, ភ្លេង 3 ឧបករណ៍, តួនាទីលើឆាក, ស្រមោល 3 ឈុត និងទូក 6 គោលដៅ។
+- ស្រូវនៅ 1/5 រក្សាក្រោយ Pause → Character → Cancel → Resume 3 ជុំ;
+  ទូកនៅ 3/6 រក្សាក្រោយ Pause → Achievements → Back → Resume។ Focus នៅក្នុងសកម្មភាពដែលមើលឃើញ។
+- Save មាន Replay IDs 11 មិនស្ទួន; Quest 12, Journal 17, items 3, inspected 5, delivered,
+  Collection indigo/jar/triangles, position (280, 1050) និង mute ដើមនៅដដែល។
+  ទោះជ្រើសពណ៌ coral និងឆ្នាំង/ចំណុចក្នុង Replay ក៏មិនសរសេរជំនួសស្នាដៃដើម។
+- Unlock សមិទ្ធផលចុងក្រោយមានសារមួយ។ Reload រក្សា Replay 11/11 ដោយ notice 0 និង canvas 1។
+  ចាប់ Replay ពី Pause → Exit → Back ត្រឡប់ Pause និង Focus ទៅ Replay; Resume អាចបើក Journal បាន។
+- Build/Lint PASS; tests **193/193 PASS**។ កម្រិតឧបករណ៍ពិត និង browser ផ្សេងខាងលើនៅដដែល។
+
+
 Khmer Village Adventure ជាហ្គេមរុករក 2D ក្នុងភូមិស្រមៃមួយ ដែលកំពុងត្រៀមចូលឆ្នាំខ្មែរ។
 ហ្គេមមានបេសកកម្ម ១២ ក្នុងជំពូក ៣ ការសន្ទនា កំណត់ត្រាចំណេះដឹង បណ្ដុំស្នាដៃ និងចុងបញ្ចប់តាមជំពូក។
 ជំពូកទី 1 «ស្គាល់ភូមិ» មាន Quest 1–4; ជំពូកទី 2 «ជីវិត និងសិប្បកម្ម» មាន Quest 5–8; ជំពូកទី 3 «សិល្បៈ និងបេតិកភណ្ឌ» មាន Quest 9–12។

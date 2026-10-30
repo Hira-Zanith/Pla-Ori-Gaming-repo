@@ -1,3 +1,4 @@
+import { useVillageLanguage } from './languageContext.js'
 import { useId } from 'react'
 
 const paletteNames = { gold: 'មាស', indigo: 'ខៀវ', coral: 'ផ្កាថ្ម' }
@@ -6,10 +7,11 @@ const patternNames = { triangles: 'ត្រីកោណ', lines: 'បន្ទ�
 
 /** These are new player designs, not replicas of named traditional patterns. */
 export default function Collection({ collection }) {
+  const { localize } = useVillageLanguage()
   const patternId = useId().replaceAll(':', '')
   const weaving = collection.weaving
   const pottery = collection.pottery
-  return <div className="village-collection">
+  return localize(<div className="village-collection">
     {weaving && <article>
       <svg viewBox="0 0 180 140" role="img" aria-label={`ក្រមាគំរូពណ៌${paletteNames[weaving.palette]}`}>
         <defs><pattern id={`${patternId}-cloth`} width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#f8ecd1" /><rect width="11" height="24" fill={paletteColors[weaving.palette]} opacity=".72" /><rect width="24" height="11" fill={paletteColors[weaving.palette]} opacity=".72" /></pattern></defs>
@@ -25,5 +27,5 @@ export default function Collection({ collection }) {
       </svg><h3>{pottery.shape === 'pot' ? 'ឆ្នាំង' : 'ក្អម'}គំរូរបស់អ្នក</h3><p>លំនាំ{patternNames[pottery.pattern]} · ស្នាដៃសិក្សាពី Quest 8</p>
     </article>}
     {!weaving && !pottery && <p>ស្នាដៃពី Quest 6 និង Quest 8 នឹងបង្ហាញនៅទីនេះ។ វាដាច់ពីសម្ភារៈដែលប្រមូលទៅប្រគល់ក្នុង Quest 3។</p>}
-  </div>
+  </div>)
 }

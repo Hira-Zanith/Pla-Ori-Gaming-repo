@@ -1,3 +1,4 @@
+import { useVillageLanguage } from './languageContext.js'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { Check, ChevronRight, RotateCcw } from 'lucide-react'
 import { activityReducer, createActivity, INGREDIENTS, PALETTES, PATTERNS, RICE_STEPS, toActivityResult, WEAVE_CHOICES, WEAVE_PATTERN, WRAP_STEPS } from './activities.js'
@@ -16,7 +17,8 @@ function FoodArt({ kind }) {
 }
 
 function PotteryPreview({ shape, pattern }) {
-  return <svg className="village-pottery-preview" viewBox="0 0 180 150" role="img" aria-label={`${shape === 'pot' ? 'ឆ្នាំង' : 'ក្អម'}គំរូ${pattern ? ` លំនាំ${PATTERNS.find(item => item.id === pattern)?.label}` : ''}`}>
+  const { localize } = useVillageLanguage()
+  return localize(<svg className="village-pottery-preview" viewBox="0 0 180 150" role="img" aria-label={`${shape === 'pot' ? 'ឆ្នាំង' : 'ក្អម'}គំរូ${pattern ? ` លំនាំ${PATTERNS.find(item => item.id === pattern)?.label}` : ''}`}>
     <ellipse cx="90" cy="137" rx="62" ry="8" fill="#dcd5b8" />
     <path d={shape === 'pot' ? 'M39 52 Q20 75 37 120 Q90 147 143 120 Q160 75 141 52Z' : 'M67 23 L65 48 Q22 71 44 124 Q90 144 136 124 Q158 71 115 48 L113 23Z'} fill="#b87853" stroke="#7d523b" strokeWidth="4" />
     <ellipse cx="90" cy={shape === 'pot' ? 51 : 24} rx={shape === 'pot' ? 51 : 24} ry="9" fill="#76553e" stroke="#d5a274" strokeWidth="5" />
@@ -24,18 +26,20 @@ function PotteryPreview({ shape, pattern }) {
     {pattern === 'triangles' && [54, 78, 102].map(x => <path key={x} d={`M${x} 108 l9 -16 l9 16Z`} fill="none" stroke="#eed7a3" strokeWidth="3" />)}
     {pattern === 'lines' && [56, 73, 90, 107, 124].map(x => <path key={x} d={`M${x} 94 v16`} stroke="#eed7a3" strokeWidth="3" />)}
     {pattern === 'dots' && [58, 79, 100, 121].map(x => <circle key={x} cx={x} cy="102" r="4" fill="#eed7a3" />)}
-  </svg>
+  </svg>)
 }
 
 function SequenceActivity({ steps, order, selected, dispatch, title }) {
-  return <section className="village-sequence-activity" aria-label={title}>
+  const { localize } = useVillageLanguage()
+  return localize(<section className="village-sequence-activity" aria-label={title}>
     <p className="village-activity-progress">បានរៀប {selected.length}/{steps.length} ជំហាន</p>
     <ol className="village-step-trail" aria-label="លំដាប់ដែលបានជ្រើស">{steps.map((step, index) => <li key={step.id} className={index < selected.length ? 'is-done' : ''}><span>{index + 1}</span>{index < selected.length ? step.label : '…'}</li>)}</ol>
     <div className="village-activity-choices">{order.map(id => { const step = steps.find(item => item.id === id); return <button key={id} disabled={selected.includes(id)} onClick={() => dispatch({ type: 'step', id })}>{selected.includes(id) && <Check size={16} />} {step.label}</button> })}</div>
-  </section>
+  </section>)
 }
 
 export default function ChapterActivities({ kind, onComplete, onClose, onPause, replay = false, Modal }) {
+  const { localize } = useVillageLanguage()
   const [state, dispatch] = useReducer(activityReducer, kind, createActivity)
   const [example, setExample] = useState(true)
   const panel = useRef(null)
@@ -45,7 +49,7 @@ export default function ChapterActivities({ kind, onComplete, onClose, onPause, 
     target?.focus({ preventScroll: true })
   }, [state.sequence.length, state.ingredients.length, state.pattern.length, state.use, state.decoration])
   const exit = () => { dispatch({ type: 'exit' }); onClose() }
-  return <Modal title={titles[kind]} label="ជំពូកទី 2 · សកម្មភាពកែសម្រួលសម្រាប់សិក្សា" onClose={exit} onPause={onPause} wide>
+  return localize(<Modal title={titles[kind]} label="ជំពូកទី 2 · សកម្មភាពកែសម្រួលសម្រាប់សិក្សា" onClose={exit} onPause={onPause} wide>
     <div ref={panel} className="village-chapter-activity">
       {replay && <p className="village-activity-note">លេងម្ដងទៀត៖ បេសកកម្ម និងស្នាដៃដើមនៅដដែល។ ចាកចេញមុនបញ្ចប់មិនកត់ត្រា Replay ទេ។</p>}
       <p className="village-activity-note">ប្រើប៊ូតុង ឬ Tab និង Enter។ មិនកំណត់ពេល ហើយអាចសាកឡើងវិញបាន។ ចាកចេញមុនបញ្ចប់មិនផ្តល់រង្វាន់ទេ។</p>
@@ -80,5 +84,5 @@ export default function ChapterActivities({ kind, onComplete, onClose, onPause, 
       {result && <button className="village-primary village-activity-complete" onClick={() => onComplete(kind, result)}>{replay ? 'បញ្ចប់ការលេងម្ដងទៀត' : kind === 'ansom' ? 'ចែកនំជាមួយអ្នកភូមិ' : kind === 'pottery' ? 'ដាក់ស្នាដៃក្នុងទីជួបជុំ' : kind === 'weaving' ? 'រក្សាក្រមាគំរូ' : 'បញ្ចប់ការស្គាល់ស្រូវ'}<ChevronRight size={17} /></button>}
       <div className="village-activity-footer"><button className="village-text-button" onClick={() => dispatch({ type: 'reset' })}><RotateCcw size={15} />សាកសកម្មភាពនេះឡើងវិញ</button><button className="village-text-button" onClick={exit}>ចាកចេញពីសកម្មភាព</button></div>
     </div>
-  </Modal>
+  </Modal>)
 }

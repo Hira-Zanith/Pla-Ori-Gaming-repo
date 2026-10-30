@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Village isolated QA fixtures</title>
 <body><h1>Khmer Village — isolated local QA</h1>
-<p>Only available in Vite development on http://127.0.0.1:5176. These fictional test journeys never access another origin's saves. An existing unmarked save is protected.</p>
+<p>Only available in Vite development on http://127.0.0.1 ports 5176 or 5177. Choose a port separate from your playing session. These fictional test journeys never access another origin's saves. An existing unmarked save is protected.</p>
 <button id="fresh">New test journey</button>
 <button id="legacy">Legacy v3 — 12 quests, no new fields</button>
 <button id="almost">Test journey — final replay remaining</button>
@@ -14,7 +14,7 @@ import { REPLAY_GAMES } from '/src/games/khmer-village/profile.js'
 import { KEY } from '/src/games/khmer-village/storage.js'
 const marker = 'pla-ori:khmer-village:isolated-qa'
 const status = document.getElementById('status')
-const allowed = import.meta.env.DEV && location.hostname === '127.0.0.1' && location.port === '5176'
+const allowed = import.meta.env.DEV && location.hostname === '127.0.0.1' && ['5176', '5177'].includes(location.port)
 for (const button of document.querySelectorAll('button')) button.disabled = !allowed
 function load(kind) {
   try {
