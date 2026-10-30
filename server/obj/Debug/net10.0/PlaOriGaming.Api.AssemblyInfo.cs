@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PlaOriGaming.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3398d1cdf070faa9ce14f78613cabcce80df167c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c0ba19f55452c25a8746a176b334f7a307f50f2f")]
 [assembly: System.Reflection.AssemblyProductAttribute("PlaOriGaming.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PlaOriGaming.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
