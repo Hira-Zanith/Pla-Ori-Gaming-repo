@@ -21,18 +21,27 @@
 }
 .village-session::backdrop { background: #243f33; }
 .village-session.is-expanded .village-display-banner { flex: 0 0 auto; }
-.village-session.is-expanded .village-layout { flex: 1; min-height: 0; width: 100%; max-width: none; margin: 0; grid-template-columns: 235px minmax(0, 1fr); gap: 14px; align-items: stretch; }
-.village-session.is-expanded .village-sidebar { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 0 16px 14px; }
-.village-session.is-expanded .village-game { min-width: 0; min-height: 0; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto; border-radius: 0; border: 0; box-shadow: none; }
+.village-session.is-expanded .village-layout { flex: 1; min-height: 0; width: 100%; max-width: none; margin: 0; display: flex; gap: 0; align-items: stretch; }
+.village-session.is-expanded .village-sidebar { display: none; }
+.village-session.is-expanded .village-game { flex: 1; width: 100%; min-width: 0; min-height: 0; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto; border-radius: 0; border: 0; box-shadow: none; }
 .village-session.is-expanded .village-toolbar { grid-row: 1; }
-.village-session.is-expanded .village-chapters { grid-row: 2; }
-.village-session.is-expanded .village-mobile-objective { grid-row: 3; }
+.village-session.is-expanded .village-game > .village-chapters { display: none; }
+.village-session.is-expanded .village-toolbar-journal { display: grid !important; }
+.village-session.is-expanded .village-mobile-objective { grid-row: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 0; padding: 4px 16px; background: #e7e7d5; }
+.village-session.is-expanded .village-mobile-objective strong { min-width: 0; font-size: 12px; line-height: 1.65; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.village-session.is-expanded .village-mobile-objective p, .village-session.is-expanded .village-mobile-objective > div { display: none; }
+.village-session.is-expanded .village-mobile-objective .village-text-button { flex-shrink: 0; max-width: 48%; min-height: 44px; padding: 4px 8px; font-size: 11px; }
 .village-session.is-expanded .village-viewport { grid-row: 4; }
 .village-session.is-expanded .village-controls { grid-row: 5; }
 .village-session.is-expanded .village-game .village-viewport { height: auto; min-height: 0; }
 .village-session.is-expanded .village-controls { min-height: 0; padding-block: 8px; }
+.village-session.is-expanded .village-pad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); }
+.village-session.is-expanded .village-direction-down { grid-row: 2; }
+.village-session.is-expanded .village-pad-center { display: none; }
 .village-session.is-expanded .village-modal-backdrop { padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
 .village-session.is-expanded .village-modal { max-height: 100%; }
+.village-page .village-play-fullscreen { width: 100%; border-color: #b58a39; box-shadow: 0 3px 0 #1e382d; }
+.village-quest-chapters { margin: 0 0 20px; border: 1px solid #c4c9af; border-radius: 6px; }
 
 @media (max-width: 1000px) {
   .village-toolbar .village-display-button > span { display: none; }
@@ -41,12 +50,7 @@
   .village-session.is-expanded .village-layout { display: flex; gap: 0; }
   .village-session.is-expanded .village-sidebar { display: none; }
   .village-session.is-expanded .village-game { flex: 1; width: 100%; }
-  .village-session.is-expanded .village-mobile-objective { display: block; min-height: 0; padding: 5px 12px; }
-  .village-session.is-expanded .village-mobile-objective p, .village-session.is-expanded .village-mobile-objective > div { display: none; }
-  .village-session.is-expanded .village-mobile-objective .village-text-button { min-height: 28px; }
-  .village-session.is-expanded .village-chapters { padding-block: 4px; }
-  .village-session.is-expanded .village-chapters button { min-height: 44px; }
-  .village-session.is-expanded .village-chapters button > strong, .village-session.is-expanded .village-chapters button > small { display: none; }
+  .village-session.is-expanded .village-mobile-objective { padding-inline: 8px; gap: 4px; }
   .village-session.is-expanded .village-welcome { padding: 16px 22px; }
   .village-session.is-expanded .village-welcome h2 { font-size: 28px; }
   .village-modal-top { top: -14px; }
@@ -70,10 +74,6 @@
   .village-session.is-expanded .village-mobile-objective { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .village-session.is-expanded .village-mobile-objective strong { font-size: 10px; }
   .village-session.is-expanded .village-mobile-objective .village-text-button { flex-shrink: 0; }
-  /* Two rows keep all four 44px targets reachable in short landscape viewports. */
-  .village-session.is-expanded .village-pad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); }
-  .village-session.is-expanded .village-direction-down { grid-row: 2; }
-  .village-session.is-expanded .village-pad-center { display: none; }
   .village-session.is-expanded .village-viewport { grid-column: 1; grid-row: 4; }
   .village-session.is-expanded .village-interact-button { min-height: 44px; padding: 5px 10px; }
   .village-session.is-expanded .village-interact-button > span { display: none; }

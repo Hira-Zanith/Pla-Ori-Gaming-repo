@@ -1,5 +1,38 @@
 # ដំណើរផ្សងព្រេងភូមិខ្មែរ
 
+## ផ្ទៃលេង Fullscreen — ៣១ តុលា ២០២៦
+
+### របៀបលេង និងសាក
+
+1. រត់ `npm run dev` ក្នុង `E:\Program\pla-ori-gaming` ហើយបើក `/play/khmer-village` តាម URL របស់ Vite។
+   ប្រើ hostname/port ដដែលដើម្បីបន្ត Save ដដែល។ ចុច **Play fullscreen / លេងពេញអេក្រង់**
+   ឬ **Continue fullscreen / បន្តពេញអេក្រង់**។ ស្នើ API តែពីការចុចរបស់អ្នកលេង មុនការងារ async របស់សំឡេង។
+2. បើ API មិនគាំទ្រ ប៊ូតុងបង្ហាញ **Play in expanded view / លេងលើផ្ទៃពង្រីក** ហើយប្រើ CSS fallback។
+   បើ native request ត្រូវបដិសេធ ហ្គេមនៅលេងបាន និងបង្ហាញសារ; ចុច **Expand play area / ពង្រីកផ្ទៃលេង** ដោយខ្លួនឯង។
+   CSS fallback អាចនៅមាន Browser Toolbar។ មិនបង្ខំ orientation lock ទេ។
+3. Fullscreen ទុកផែនទីពេញទទឹង។ **Quests & chapters / បេសកកម្ម និងជំពូក** បើកតម្រុយ បញ្ជី Quest,
+   ជម្រើសជំពូកដែលបានបើក និងសម្ភារៈរៀបចំពិធីជំពូកទី 1។ Toolbar មាន Journal និង Collection។
+4. WASD/ព្រួញ ដើរ, E/Space សន្ទនា។ ប៊ូតុងចលនា 44px រៀប 2 ជួរ ហើយអាចចុចជាប់បាន។
+   ប្រើ Pause ដើម្បីផ្អាក; **Exit fullscreen / ចាកចេញពីពេញអេក្រង់** ឬ Escape ចាកចេញពី Fullscreen។
+   Escape នៅក្នុង Fullscreen មិនបិទម៉ឺនុយ ឬ Pause ស្ទួនទេ។ ខាងលើម៉ឺនុយក៏មានប៊ូតុងចាកចេញ។
+5. សាក English/ខ្មែរ, Journal, Quest modal និង Replay ស្រូវនៅពាក់កណ្ដាល រួចចូល/ចេញ Fullscreen និងប្ដូរទំហំ។
+   ជំហាន Mini-game ត្រូវនៅដដែល។ សាកបន្ថែមលើទូរសព្ទពិត ទាំងទិសបញ្ឈរ/ផ្ដេក និងតំបន់ notch/home indicator។
+
+### កូដ និងលទ្ធផល
+
+- `KhmerVillage.jsx` បន្ថែម welcome CTA និងជម្រើសជំពូក/សម្ភារៈក្នុង Quest modal;
+  `Fullscreen.css` រៀបផ្ទៃលេង និង controls; `locales/ui.en.js` បន្ថែមអត្ថបទ English។
+- ប្រើ fullscreen controller និង ResizeObserver ដើម។ មិន remount Phaser, មិនប្ដូរ world coordinates,
+  Quest 12, Save schema v3 ឬ dependencies។ ការប្ដូរផ្ទៃលេងដោះ keyboard/touch input ដែលកំពុងចុចជាប់។
+- `npm run lint` និង `npm run build`: **PASS**។ Tests ទាំងអស់ **204/204 PASS** (Village 100, LAST SURVIVOR 35, ផ្សេង 69)។
+  PowerShell: `$gameTests = @(rg --files src/games -g '*.test.mjs'); node --test @gameTests`។
+  Warnings ចាស់ CSS `@import` និង Phaser chunk ប្រហែល 1,197 kB នៅមាន។
+- Native Fullscreen ពិតបានសាកពី welcome CTA និងផ្ទៀងផ្ទាត់ `:fullscreen`។ ចេញតាមប៊ូតុង/Escape បាន;
+  Quest modal នៅបើកដដែលក្រោយ Escape។ CSS fallback សាកដាច់ដោយឡែក; Replay ស្រូវនៅ 1/5 ឆ្លងកាត់ការប្ដូរទាំងពីរ។
+- Khmer Quest modal សមក្នុង viewport 390×844។ Landscape 844×390 មាន canvas 674×260,
+  គ្មាន horizontal overflow និង held pointer ធ្វើឱ្យតួអង្គដើរ។ នេះជា viewport override/pointer testing;
+  មិនអះអាងថាបានសាក Android/iOS, multi-touch ឬ notch ពិតទេ។ API missing/rejection មាន mock tests ដើម។
+
 ## English និងខ្មែរ — ៣០ តុលា ២០២៦
 
 ### របៀបប្រើ
@@ -16,7 +49,8 @@
 
 ### រចនាសម្ព័ន្ធសម្រាប់រៀនកូដ
 
-- `language.js`៖ default/allowlist, អាន/សរសេរ storage ដោយមាន fallback និងបកប្រែអត្ថបទសម្រាប់បង្ហាញ។
+- `languagePreference.js`៖ default/allowlist និង storage fallback; Loading screen ក្នុង `App.jsx` ក៏ប្រើជម្រើសនេះ។
+- `language.js`៖ ផ្គុំ catalog និងបកប្រែអត្ថបទសម្រាប់បង្ហាញ។
 - `locales/*.en.js`៖ បកប្រែពីអត្ថបទខ្មែរដែលបានសរសេរទុក ទៅ English។ ប្រយោគដែលមានចំនួន ឬឈ្មោះ
   មាន variants ដើម្បីរក្សាលំដាប់ពាក្យ English។ Quest IDs និងទិន្នន័យ Save មិនត្រូវបានបកប្រែ។
 - `VillageLanguageProvider.jsx`, `languageContext.js`, `LanguageSelector.jsx`, `Language.css`៖ context និងជម្រើសភាសា។
@@ -29,13 +63,15 @@
 
 ### លទ្ធផលផ្ទៀងផ្ទាត់
 
-- Build/Lint **PASS**; tests **203/203 PASS**: Village 99 (ភាសាថ្មី 10), LAST SURVIVOR 35 និងហ្គេមផ្សេង 69។
+- Build/Lint **PASS**; tests **204/204 PASS**: Village 100 (ភាសាថ្មី 11), LAST SURVIVOR 35 និងហ្គេមផ្សេង 69។
   Tests ភាសាពិនិត្យ default, invalid/unavailable storage, key ដាច់ពី Save, អត្ថបទបកប្រែ និង React tree identity។
   Warnings ចាស់ CSS `@import` និង Phaser chunk ធំនៅមាន។
 - Browser QA លើ port 5177៖ បើកដំបូង English, ជ្រើសខ្មែរ → Reload រក្សាខ្មែរ។ Mini-game ស្រូវរក្សា 1/5
   ហើយបន្តទៅ 2/5 ក្រោយប្ដូរភាសា និង Pause/Resume; NPC dialogue រក្សាទំព័រ 2/2។ Journal 17 បង្ហាញ English។
 - Native Fullscreen ពិតបានផ្ទៀងផ្ទាត់ដោយ `:fullscreen`; CSS fallback បានសាកដាច់ដោយឡែក។
   Language selector នៅប្រើបាន ហើយ Tab focus នៅក្នុង dialog។ Keyboard W/D ធ្វើឱ្យតួអង្គដើរ; canvas 1។
+- ក្រោយកែ React key warning បានសាក Character draft និង Mini-game ម្ដងទៀតដោយគ្មាន Console errors/warnings។
+  ចេញទៅ `/games` មាន Canvas 0; ចូលវិញ និង Reload មាន Canvas 1 និងភាសាដែលបានរក្សាទុក។
 - Viewport 390×844 និង 844×390 មិនមាន horizontal overflow។ ការសាកនេះមិនជំនួស Android/iOS ពិត,
   multi-touch, notch ឬ browser គ្រប់ប្រភេទទេ។
 

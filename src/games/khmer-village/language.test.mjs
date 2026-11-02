@@ -148,6 +148,14 @@ test('custom component props and language-selector subtrees remain intact across
 
 test('localizing static JSX siblings and nested keyed lists does not introduce React key warnings', () => {
   const warnings = []
+  let modalKeys
+  function LocalizedModal({ children, language }) {
+    return localizeTree(createElement('section', null,
+      createElement('h2', null, 'សៀវភៅចំណេះដឹង'),
+      children,
+      createElement('footer', null, 'សៀវភៅចំណេះដឹង'),
+    ), language)
+  }
   const originalError = console.error
   console.error = (...args) => warnings.push(args.map(String).join(' '))
   try {
@@ -174,6 +182,26 @@ test('localizing static JSX siblings and nested keyed lists does not introduce R
       assert.equal((markup.match(/<article>/g) || []).length, 2)
       assert.ok(markup.includes(`<h2>${label}</h2>`))
       assert.ok(markup.includes(`<footer>${label}</footer>`))
+
+      // Static siblings passed through a custom component become a nested
+      // children array in its host section, as in CharacterCustomization → Modal.
+      const modal = createElement(LocalizedModal, { language },
+        createElement('p', null, 'សៀវភៅចំណេះដឹង'),
+        createElement('button', null, 'បិទ'),
+        createElement('button', { key: 'authored-save-action' }, 'សៀវភៅចំណេះដឹង'),
+      )
+      const translatedModal = localizeTree(modal, language)
+      const keys = translatedModal.props.children.map(child => child.key)
+      assert.ok(keys[0] && keys[1])
+      assert.notEqual(keys[0], keys[1])
+      assert.equal(keys[2], 'authored-save-action')
+      if (modalKeys) assert.deepEqual(keys, modalKeys)
+      else modalKeys = keys
+      assert.equal(modal.props.children[0].key, null)
+      assert.equal(translatedModal.type, LocalizedModal)
+      const modalMarkup = renderToStaticMarkup(translatedModal)
+      assert.ok(modalMarkup.includes(`<p>${label}</p>`))
+      assert.equal((modalMarkup.match(/<button>/g) || []).length, 2)
     }
   } finally {
     console.error = originalError
